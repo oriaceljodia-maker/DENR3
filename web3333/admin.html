@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DENR Talipan – Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    :root{--sw:256px;--sbg:#0d3d1a;--sborder:rgba(76,175,80,.2);--hover:rgba(76,175,80,.1);--active:rgba(76,175,80,.18);--bg:#f0f4f0;--white:#fff;--tp:#1a2e1a;--ts:#546e7a;--ac:#2e7d32;--acl:#4caf50;--border:#e0e8e0;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body,html{height:100%;font-family:'Inter',sans-serif;background:var(--bg);overflow:hidden;}
+    .app{display:flex;height:100vh;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:var(--sw);background:var(--sbg);display:flex;flex-direction:column;flex-shrink:0;border-right:1px solid var(--sborder);}
+    .sb-brand{padding:18px 20px 14px;border-bottom:1px solid var(--sborder);}
+    .sb-brand-row{display:flex;align-items:center;gap:10px;}
+    .sb-icon{width:36px;height:36px;background:linear-gradient(135deg,#2e7d32,#4caf50);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .sb-name{color:#fff;font-size:13px;font-weight:700;line-height:1.2;}
+    .sb-sub{color:rgba(255,255,255,.35);font-size:10px;}
+    .sb-profile{padding:16px 20px;border-bottom:1px solid var(--sborder);}
+    .sb-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1b5e20,#388e3c);border:2px solid rgba(76,175,80,.4);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;overflow:hidden;flex-shrink:0;cursor:pointer;}
+    .sb-avatar img{width:100%;height:100%;object-fit:cover;display:none;}
+    .sb-uname{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .role-pill{display:inline-block;background:rgba(76,175,80,.2);border:1px solid rgba(76,175,80,.3);color:#81c784;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;text-transform:uppercase;margin-top:3px;}
+    .sb-nav{flex:1;padding:10px 12px;overflow-y:auto;}
+    .nav-lbl{color:rgba(255,255,255,.25);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:8px 8px 4px;}
+    .ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;transition:.15s;margin-bottom:2px;}
+    .ni i{width:16px;text-align:center;font-size:13px;flex-shrink:0;}
+    .ni .nbadge{margin-left:auto;background:#f44336;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;}
+    .ni:hover{background:var(--hover);color:#fff;}
+    .ni.active{background:var(--active);color:#fff;border-left:3px solid #4caf50;padding-left:9px;}
+    .ni.active i{color:#81c784;}
+    .ndiv{height:1px;background:var(--sborder);margin:6px 0;}
+    .ni.lo{color:rgba(244,67,54,.7);}
+    .ni.lo:hover{background:rgba(244,67,54,.1);color:#ef5350;}
+    .sb-foot{padding:10px 20px;border-top:1px solid var(--sborder);}
+    .sb-foot .ver{color:rgba(255,255,255,.18);font-size:10px;}
+
+    /* ── MAIN ── */
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .tb-title{font-size:15px;font-weight:700;color:var(--tp);}
+    .tb-sub{font-size:11px;color:var(--ts);}
+    .tb-right{display:flex;align-items:center;gap:12px;}
+    .tb-time{font-size:11px;color:var(--ts);text-align:right;}
+    .tb-div{width:1px;height:22px;background:var(--border);}
+    .db-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid;}
+    .db-pill.on{color:#2e7d32;border-color:#a5d6a7;background:#e8f5e9;}
+    .db-pill.off{color:#f57f17;border-color:#ffe082;background:#fff8e1;}
+    .db-pill .dot{width:7px;height:7px;border-radius:50%;}
+    .db-pill.on .dot{background:#4caf50;}
+    .db-pill.off .dot{background:#ffa726;}
+    .content{flex:1;overflow-y:auto;padding:24px 28px;}
+
+    /* ── PAGES ── */
+    .pg{display:none;}
+    .pg.active{display:block;}
+
+    /* ── SECTION HDR ── */
+    .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .sec-title{font-size:19px;font-weight:700;color:var(--tp);}
+    .sec-sub{font-size:12px;color:var(--ts);margin-top:2px;}
+
+    /* ── STATS ── */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+    .sc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;align-items:center;gap:14px;}
+    .si{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .si.g{background:#e8f5e9;color:#2e7d32;}
+    .si.a{background:#fff8e1;color:#f57f17;}
+    .si.r{background:#fce4ec;color:#c62828;}
+    .si.b{background:#e3f2fd;color:#1565c0;}
+    .sl{font-size:11px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;}
+    .sv{font-size:26px;font-weight:700;color:var(--tp);line-height:1.1;margin:2px 0;}
+    .sn{font-size:11px;color:var(--ts);}
+
+    /* ── CARD ── */
+    .card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+    .ch{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .ch h5{font-size:13px;font-weight:700;color:var(--tp);margin:0;}
+    .cb{padding:20px;}
+
+    /* ── TABLE ── */
+    .dt{width:100%;border-collapse:collapse;}
+    .dt th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ts);padding:10px 14px;background:#f8faf8;border-bottom:1px solid var(--border);text-align:left;}
+    .dt td{padding:11px 14px;border-bottom:1px solid #f0f4f0;font-size:13px;color:var(--tp);vertical-align:middle;}
+    .dt tr:last-child td{border-bottom:none;}
+    .dt tr:hover td{background:#f8faf8;}
+    .sthumb{width:38px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--border);}
+
+    /* ── BADGES ── */
+    .bs{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+    .av{background:#e8f5e9;color:#2e7d32;}
+    .lw{background:#fff8e1;color:#f57f17;}
+    .ot{background:#fce4ec;color:#c62828;}
+    .pn{background:#fff3e0;color:#e65100;}
+    .ap{background:#e8f5e9;color:#2e7d32;}
+    .rj{background:#fce4ec;color:#c62828;}
+
+    /* ── BUTTONS ── */
+    .btn-g{padding:9px 18px;background:linear-gradient(135deg,#2e7d32,#43a047);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;}
+    .btn-g:hover{background:linear-gradient(135deg,#1b5e20,#388e3c);transform:translateY(-1px);}
+    .bsa{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:500;cursor:pointer;transition:.15s;color:var(--tp);font-family:'Inter',sans-serif;}
+    .bsa:hover{background:#f0f4f0;}
+    .bsa.bl{border-color:#90caf9;color:#1565c0;}.bsa.bl:hover{background:#e3f2fd;}
+    .bsa.ba{border-color:#ffe082;color:#f57f17;}.bsa.ba:hover{background:#fff8e1;}
+    .bsa.bg{border-color:#a5d6a7;color:#2e7d32;}.bsa.bg:hover{background:#e8f5e9;}
+    .bsa.br{border-color:#ef9a9a;color:#c62828;}.bsa.br:hover{background:#fce4ec;}
+
+    /* ── TRAIL ── */
+    .trail-item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid #f0f4f0;}
+    .trail-item:last-child{border-bottom:none;}
+    .tdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:2px;}
+    .tdot.g{background:#e8f5e9;color:#2e7d32;}.tdot.b{background:#e3f2fd;color:#1565c0;}.tdot.a{background:#fff8e1;color:#f57f17;}.tdot.r{background:#fce4ec;color:#c62828;}
+    .tt{font-size:13px;font-weight:600;color:var(--tp);}
+    .tm{font-size:11px;color:var(--ts);margin-top:2px;}
+
+    /* ── REPORT METRIC ── */
+    .rm{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;}
+    .rml{font-size:11px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;}
+    .rmv{font-size:21px;font-weight:700;color:var(--tp);margin:4px 0 2px;}
+    .rmn{font-size:11px;color:var(--ts);}
+
+    /* ── PROFILE ── */
+    .pu{width:110px;height:110px;border-radius:50%;background:#e8f5e9;border:3px solid #4caf50;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;margin:0 auto 10px;}
+    .pu img{width:100%;height:100%;object-fit:cover;display:none;}
+    .pu .ui{color:#558b2f;font-size:26px;}
+    .fc{width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--tp);font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;}
+    .fc:focus{border-color:#4caf50;box-shadow:0 0 0 3px rgba(76,175,80,.1);}
+    .fc:disabled{background:#f8faf8;color:var(--ts);}
+    .fl{font-size:12px;font-weight:600;color:var(--ts);margin-bottom:6px;display:block;}
+
+    /* ── GRIDS ── */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+    .g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;}
+
+    /* ── TOP SEED ── */
+    .tsc{text-align:center;padding:24px 20px;}
+    .tsi{width:130px;height:130px;object-fit:cover;border-radius:12px;margin:0 auto 14px;display:block;border:2px solid var(--border);}
+
+    /* ── MODAL ── */
+    .modal-content{border:none;border-radius:14px;overflow:hidden;}
+    .modal-header{background:#f8faf8;border-bottom:1px solid var(--border);padding:16px 22px;}
+    .modal-title{font-size:14px;font-weight:700;color:var(--tp);}
+    .modal-body{padding:20px;}
+    .modal-footer{border-top:1px solid var(--border);padding:14px 22px;}
+
+    /* ── FILTER ── */
+    .fbtns{display:flex;gap:6px;}
+    .fb{padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--ts);transition:.15s;font-family:'Inter',sans-serif;}
+    .fb:hover,.fb.active{background:var(--ac);border-color:var(--ac);color:#fff;}
+
+    /* ── TOAST ── */
+    #toastBox{position:fixed;bottom:24px;right:24px;z-index:9990;display:flex;flex-direction:column;gap:8px;}
+    .toast-m{padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;min-width:260px;animation:slin .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.15);}
+    .toast-m.s{background:#e8f5e9;color:#2e7d32;border-left:4px solid #4caf50;}
+    .toast-m.e{background:#fce4ec;color:#c62828;border-left:4px solid #f44336;}
+    .toast-m.i{background:#e3f2fd;color:#1565c0;border-left:4px solid #2196f3;}
+    @keyframes slin{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+    /* ── LOADER ── */
+    #appLdr{position:fixed;inset:0;background:rgba(13,61,26,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px;}
+    #appLdr .li{font-size:44px;}
+    #appLdr p{color:#81c784;font-size:13px;}
+    .lbar{width:200px;height:3px;background:rgba(76,175,80,.2);border-radius:2px;overflow:hidden;}
+    .lbar-fill{height:100%;background:#4caf50;border-radius:2px;width:0;transition:width .4s;}
+
+    /* ── EMPTY ── */
+    .empty{text-align:center;padding:40px 20px;color:var(--ts);}
+    .empty i{font-size:40px;margin-bottom:12px;display:block;opacity:.4;}
+    .empty p{font-size:13px;}
+
+    .spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .dn{display:none!important;}
+    @media(max-width:900px){.sidebar{display:none}.stats{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+
+<div id="appLdr">
+  <div class="li">🌱</div>
+  <div class="lbar"><div class="lbar-fill" id="lbarFill"></div></div>
+  <p id="lbarTxt">Connecting to Supabase...</p>
+</div>
+
+<div id="toastBox"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-row">
+        <div class="sb-icon">🌱</div>
+        <div><div class="sb-name">DENR Talipan</div><div class="sb-sub">Seed Inventory System</div></div>
+      </div>
+    </div>
+    <div class="sb-profile">
+      <div class="d-flex align-items-center gap-3">
+        <div class="sb-avatar" id="sbAvatar" onclick="gotoPage('users')">
+          <img id="sbAvatarImg" src="" alt=""><span id="sbInit">A</span>
+        </div>
+        <div><div class="sb-uname" id="sbName">Admin</div><div class="role-pill">Administrator</div></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-lbl">Main</div>
+      <button class="ni active" onclick="gotoPage('dashboard')" id="n-dashboard"><i class="fas fa-chart-line"></i> Dashboard</button>
+      <button class="ni" onclick="gotoPage('seeds')" id="n-seeds"><i class="fas fa-seedling"></i> Seeds</button>
+      <button class="ni" onclick="gotoPage('requests')" id="n-requests">
+        <i class="fas fa-clipboard-check"></i> Approve Requests
+        <span class="nbadge dn" id="pendingBadge">0</span>
+      </button>
+      <div class="ndiv"></div>
+      <div class="nav-lbl">Reports & Logs</div>
+      <button class="ni" onclick="gotoPage('reports')" id="n-reports"><i class="fas fa-file-chart-bar"></i> Reports</button>
+      <button class="ni" onclick="gotoPage('loginTrail')" id="n-loginTrail"><i class="fas fa-history"></i> Login Trails</button>
+      <div class="ndiv"></div>
+      <div class="nav-lbl">Account</div>
+      <button class="ni" onclick="gotoPage('users')" id="n-users"><i class="fas fa-user-cog"></i> Users</button>
+      <button class="ni" onclick="gotoPage('accounts')" id="n-accounts"><i class="fas fa-users-cog"></i> Accounts</button>
+      <button class="ni lo" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+    </nav>
+    <div class="sb-foot"><div class="ver">DENR Talipan · SIS v2.0</div></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div><div class="tb-title" id="tbTitle">Dashboard</div><div class="tb-sub">DENR Talipan Seed Inventory System</div></div>
+      <div class="tb-right">
+        <span class="db-pill off" id="dbPill"><span class="dot"></span><span id="dbTxt">Connecting...</span></span>
+        <div class="tb-div"></div>
+        <div class="tb-time" id="tbTime"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="pg active" id="pg-dashboard">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Admin Insights</div><div class="sec-sub">Overview of seed inventory and activity</div></div>
+        </div>
+        <div class="stats">
+          <div class="sc"><div class="si g"><i class="fas fa-seedling"></i></div><div><div class="sl">Total Seeds</div><div class="sv" id="dTotal">—</div><div class="sn">In database</div></div></div>
+          <div class="sc"><div class="si g"><i class="fas fa-check-circle"></i></div><div><div class="sl">Available</div><div class="sv" id="dAvail" style="color:#2e7d32">—</div><div class="sn">Stock ≥ 50</div></div></div>
+          <div class="sc"><div class="si a"><i class="fas fa-exclamation-triangle"></i></div><div><div class="sl">Low Stock</div><div class="sv" id="dLow" style="color:#f57f17">—</div><div class="sn">Stock &lt; 50</div></div></div>
+          <div class="sc"><div class="si r"><i class="fas fa-times-circle"></i></div><div><div class="sl">Out of Stock</div><div class="sv" id="dOut" style="color:#c62828">—</div><div class="sn">Needs restock</div></div></div>
+        </div>
+        <div class="g2 mb-4">
+          <div class="card">
+            <div class="ch"><h5><i class="fas fa-star me-2 text-warning"></i>Top Requested Seed</h5></div>
+            <div class="tsc">
+              <img id="topSeedImg" src="" class="tsi" onerror="this.src='https://placehold.co/130x130/e8f5e9/2e7d32?text=Seed'">
+              <div style="font-size:19px;font-weight:700;color:var(--ac)" id="topSeedName">—</div>
+              <div style="margin-top:6px;font-size:13px;color:var(--ts)">Total Requests: <strong id="topSeedCount">0</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><h5><i class="fas fa-chart-bar me-2 text-success"></i>Top Demanded Seeds</h5></div>
+            <div class="cb"><canvas id="chartCanvas" style="max-height:220px"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h5><i class="fas fa-clipboard-list me-2"></i>Recent Audit Trail</h5><span style="font-size:11px;color:var(--ts)">Last 10 actions</span></div>
+          <div class="cb"><div id="auditBox"><div class="empty"><i class="fas fa-scroll"></i><p>No activity yet</p></div></div></div>
+        </div>
+      </div>
+
+      <!-- ══ SEEDS ══ -->
+      <div class="pg" id="pg-seeds">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Seed Inventory</div><div class="sec-sub">Live data from Supabase — changes sync in real-time</div></div>
+          <button class="btn-g" data-bs-toggle="modal" data-bs-target="#modalAddSeed"><i class="fas fa-plus me-2"></i>Add New Seed</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="dt">
+              <thead><tr><th>Image</th><th>Seed Name</th><th>Stock</th><th>Total Requested</th><th>Status</th><th>Last Updated</th><th>Actions</th></tr></thead>
+              <tbody id="seedBody"><tr><td colspan="7"><div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading from Supabase...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ REQUESTS ══ -->
+      <div class="pg" id="pg-requests">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Approve Requests</div><div class="sec-sub">Review and act on personnel seed requests</div></div>
+          <div class="fbtns">
+            <button class="fb active" onclick="filterReqs('Pending',this)">Pending</button>
+            <button class="fb" onclick="filterReqs('All',this)">All</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="dt">
+              <thead><tr><th>Personnel</th><th>Seed Name</th><th>Quantity</th><th>Date</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+              <tbody id="reqBody"><tr><td colspan="7"><div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading requests...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ REPORTS ══ -->
+      <div class="pg" id="pg-reports">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Reports</div><div class="sec-sub">Inventory analytics and request history</div></div>
+          <div class="d-flex gap-2">
+            <button class="bsa" onclick="exportExcel()"><i class="fas fa-file-excel me-1"></i>Excel</button>
+            <button class="bsa br" onclick="exportPDF()"><i class="fas fa-file-pdf me-1"></i>PDF</button>
+            <button class="bsa" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+          </div>
+        </div>
+        <div class="g4 mb-4">
+          <div class="rm"><div class="rml">Total Seeds</div><div class="rmv" id="rTotal">—</div><div class="rmn">Varieties</div></div>
+          <div class="rm"><div class="rml">Total Units</div><div class="rmv" id="rUnits" style="color:#2e7d32">—</div><div class="rmn">Combined stock</div></div>
+          <div class="rm"><div class="rml">Out of Stock</div><div class="rmv" id="rOut" style="color:#c62828">—</div><div class="rmn">Critical items</div></div>
+          <div class="rm"><div class="rml">Total Requests</div><div class="rmv" id="rReqs" style="color:#1565c0">—</div><div class="rmn">All time</div></div>
+        </div>
+        <div class="g2 mb-4">
+          <div class="rm"><div class="rml">Highest Demand</div><div class="rmv" id="rTopSeed" style="color:#1565c0">—</div><div class="rmn" id="rTopCount">—</div></div>
+          <div class="rm"><div class="rml">Lowest Stock</div><div class="rmv" id="rLowest" style="color:#f57f17">—</div><div class="rmn" id="rLowestN">—</div></div>
+        </div>
+        <div class="card mb-4">
+          <div class="ch"><h5>Seed Stock Details</h5></div>
+          <div class="table-responsive"><table class="dt"><thead><tr><th>Seed</th><th>Stock</th><th>Status</th><th>Requests</th><th>Health</th></tr></thead><tbody id="rSeedBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h5>Recent Requests</h5></div>
+          <div class="table-responsive"><table class="dt"><thead><tr><th>Personnel</th><th>Seed</th><th>Qty</th><th>Status</th><th>Date</th></tr></thead><tbody id="rReqBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ══ LOGIN TRAIL ══ -->
+      <div class="pg" id="pg-loginTrail">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Login Trails</div><div class="sec-sub">System access activity from Supabase</div></div>
+          <button class="bsa br" onclick="clearTrail()"><i class="fas fa-trash-alt me-1"></i>Clear</button>
+        </div>
+        <div class="card">
+          <div class="cb"><div id="trailBox" style="max-height:520px;overflow-y:auto"><div class="empty"><i class="fas fa-history"></i><p>No login activity yet</p></div></div></div>
+        </div>
+      </div>
+
+      <!-- ══ USERS / PROFILE ══ -->
+      <div class="pg" id="pg-users">
+        <div class="sec-hdr"><div><div class="sec-title">Users</div><div class="sec-sub">Admin profile settings</div></div></div>
+        <div class="card">
+          <div class="cb">
+            <div class="g2">
+              <div style="text-align:center;padding:16px 0">
+                <div class="pu" onclick="document.getElementById('adminPicInput').click()">
+                  <img id="adminProfImg" src="" alt=""><i class="fas fa-camera ui" id="adminPicIcon"></i>
+                </div>
+                <input type="file" id="adminPicInput" accept="image/*" style="display:none" onchange="changePic(event)">
+                <div style="font-size:11px;color:var(--ts);margin-bottom:14px">Click to change photo</div>
+                <div style="padding:14px;background:#f8faf8;border-radius:8px;border:1px solid var(--border);text-align:left">
+                  <div style="font-size:11px;color:var(--ts);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Account Info</div>
+                  <div style="font-size:13px;margin-bottom:4px"><strong>Username:</strong> <span id="adminUsernameDisp">—</span></div>
+                  <div style="font-size:13px;margin-bottom:4px"><strong>Role:</strong> <span class="bs ap">Administrator</span></div>
+                  <div style="font-size:13px"><strong>DB:</strong> <span style="color:#2e7d32">Supabase</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="mb-3"><label class="fl">Display Name *</label><input type="text" class="fc" id="adminName" placeholder="Your full name"></div>
+                <div class="mb-3"><label class="fl">Email Address</label><input type="email" class="fc" id="adminEmail" placeholder="admin@denr.gov.ph"></div>
+                <div class="mb-3"><label class="fl">Department / Division</label><input type="text" class="fc" id="adminDept" placeholder="e.g., Nursery Management Division"></div>
+                <div class="mb-3"><label class="fl">Phone Number</label><input type="tel" class="fc" id="adminPhone" placeholder="+63 9XX XXX XXXX"></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-g" onclick="saveProfile()"><i class="fas fa-save me-2"></i>Save Profile</button>
+                  <button class="bsa" onclick="loadProfile()">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ACCOUNTS PAGE ═══ -->
+      <div class="pg" id="pg-accounts">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Accounts</div><div class="sec-sub">Create and manage admin &amp; personnel accounts — there is no self-registration</div></div>
+          <button class="btn-g" data-bs-toggle="modal" data-bs-target="#modalCreateAccount"><i class="fas fa-user-plus me-2"></i>Create Account</button>
+        </div>
+        <div class="card">
+          <div class="cb" style="padding:0">
+            <div class="table-responsive">
+              <table class="dt">
+                <thead><tr><th>Username</th><th>Display Name</th><th>Role</th><th>Department</th><th>Password Status</th><th>Created</th><th>Actions</th></tr></thead>
+                <tbody id="accountsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+<!-- Add Seed -->
+<div class="modal fade" id="modalAddSeed" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-plus-circle me-2 text-success"></i>Add New Seed</div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="fl">Seed Name *</label><input type="text" class="fc" id="mAddName" placeholder="e.g., Mahogany, Narra"></div>
+        <div class="mb-3"><label class="fl">Initial Stock *</label><input type="number" class="fc" id="mAddQty" placeholder="0" min="0"></div>
+        <div class="mb-3"><label class="fl">Seed Image *</label><input type="file" class="fc" id="mAddImg" accept="image/*"></div>
+        <div class="mb-3"><label class="fl">Description</label><textarea class="fc" id="mAddDesc" rows="2" placeholder="Brief notes about this seed variety"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-g" id="btnAddSeed" onclick="addSeed()"><i class="fas fa-save me-2"></i>Save to Supabase</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Seed -->
+<div class="modal fade" id="modalEditSeed" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-edit me-2 text-primary"></i>Edit Seed</div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="editSeedId">
+        <div class="mb-3 text-center"><img id="editImgPrev" src="" style="width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"></div>
+        <div class="mb-3"><label class="fl">Replace Image (optional)</label><input type="file" class="fc" id="editImg" accept="image/*"><small style="color:var(--ts);font-size:11px">Leave blank to keep current</small></div>
+        <div class="mb-3"><label class="fl">Seed Name *</label><input type="text" class="fc" id="editName"></div>
+        <div class="mb-3"><label class="fl">Stock Quantity *</label><input type="number" class="fc" id="editQty" min="0"></div>
+        <div class="mb-3"><label class="fl">Description</label><textarea class="fc" id="editDesc" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="bsa br" onclick="deleteSeed()"><i class="fas fa-trash me-1"></i>Delete</button>
+        <button class="bsa bl" id="btnEditSave" onclick="saveEdit()"><i class="fas fa-save me-2"></i>Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Adjust Stock -->
+<div class="modal fade" id="modalAdjust" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-sliders-h me-2 text-warning"></i>Adjust Stock — <span id="adjName"></span></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="adjId">
+        <div class="mb-3"><label class="fl">Current Stock</label><input class="fc" id="adjCurrent" disabled></div>
+        <div class="mb-3"><label class="fl">Reason *</label>
+          <select class="fc" id="adjReason"><option value="">-- Select Reason --</option><option>Recount</option><option>Received Shipment</option><option>Damaged</option><option>Used</option><option>Sold</option><option>Other</option></select>
+        </div>
+        <div class="mb-3"><label class="fl">Notes</label><textarea class="fc" id="adjNotes" rows="2" placeholder="Additional details..."></textarea></div>
+        <div class="mb-3"><label class="fl">New Stock Quantity *</label><input type="number" class="fc" id="adjNewQty" min="0"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="bsa ba" id="btnAdj" onclick="applyAdjust()"><i class="fas fa-check me-2"></i>Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review Request -->
+<div class="modal fade" id="modalReview" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-clipboard-check me-2 text-success"></i>Review Request</div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="rvId">
+        <div class="mb-3"><label class="fl">Seed</label><input class="fc" id="rvSeed" disabled></div>
+        <div class="mb-3"><label class="fl">Personnel</label><input class="fc" id="rvUser" disabled></div>
+        <div class="mb-3"><label class="fl">Quantity Requested</label><input class="fc" id="rvQty" disabled></div>
+        <div class="mb-3"><label class="fl">Available Stock</label><input class="fc" id="rvAvail" disabled></div>
+        <div class="mb-3"><label class="fl">Personnel Notes</label><textarea class="fc" id="rvNotes" disabled rows="2"></textarea></div>
+        <div class="mb-3"><label class="fl">Admin Response / Notes *</label><textarea class="fc" id="rvAdminNotes" rows="3" placeholder="Enter approval or rejection notes..."></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="bsa br" onclick="actRequest('Rejected')"><i class="fas fa-times me-1"></i>Reject</button>
+        <button class="bsa bg" onclick="actRequest('Approved')"><i class="fas fa-check me-1"></i>Approve</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Account -->
+<div class="modal fade" id="modalCreateAccount" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-user-plus me-2 text-success"></i>Create Account</div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="fl">Role *</label>
+          <select class="fc" id="caRole">
+            <option value="personnel">Personnel</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="fl">Username *</label><input type="text" class="fc" id="caUsername" placeholder="e.g., jsantos" autocomplete="off"></div>
+        <div class="mb-3"><label class="fl">Display Name *</label><input type="text" class="fc" id="caDisplayName" placeholder="Full name"></div>
+        <div class="mb-3"><label class="fl">Department / Division</label><input type="text" class="fc" id="caDept" placeholder="e.g., Nursery Management Division"></div>
+        <div class="mb-3"><label class="fl">Temporary Password *</label><input type="text" class="fc" id="caTempPass" placeholder="Min. 6 characters"></div>
+        <div style="font-size:11.5px;color:var(--ts);background:#f8faf8;border:1px solid var(--border);border-radius:8px;padding:9px 12px;line-height:1.5"><i class="fas fa-circle-info me-1"></i>The new account will be required to set its own password the first time it signs in.</div>
+        <div id="caErr" style="display:none;font-size:12.5px;background:rgba(198,40,40,.08);border:1px solid rgba(198,40,40,.2);color:#b71c1c;padding:9px 13px;border-radius:8px;margin-top:12px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-g" id="btnCreateAccount" onclick="createAccount()"><i class="fas fa-save me-2"></i>Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ════════════════════════════════════════════════════
+//  SUPABASE CONFIG  ← Replace with your project values
+//  Supabase Dashboard → Project Settings → API
+// ════════════════════════════════════════════════════
+const SUPABASE_URL  = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON = 'YOUR_ANON_PUBLIC_KEY';
+// ════════════════════════════════════════════════════
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+let currentUser = null;
+let seeds       = [];
+let requests    = [];
+let auditLogs   = [];
+let chart       = null;
+let reqFilter   = 'Pending';
+let editingId   = null;
+let adjustId    = null;
+let reviewId    = null;
+
+// ─── BOOT ─────────────────────────────────────────
+async function boot() {
+  setLdr(20, 'Checking session...');
+  const stored = localStorage.getItem('currentUser');
+  if (!stored) { window.location.href = 'index.html'; return; }
+  currentUser = JSON.parse(stored);
+  if (currentUser.role !== 'admin') { window.location.href = 'personnel.html'; return; }
+
+  setLdr(50, 'Loading seed inventory...');
+  try {
+    await loadSeeds();
+    await loadRequests();
+    setDbPill(true);
+  } catch(e) {
+    console.error(e);
+    setDbPill(false);
+  }
+
+  setLdr(90, 'Finalizing...');
+  loadAuditLogs();
+  updateUserDisplay();
+  loadProfile();
+  renderDashboard();
+  updateClock(); setInterval(updateClock, 1000);
+  setLdr(100, 'Ready!');
+  setTimeout(() => document.getElementById('appLdr').style.display = 'none', 600);
+
+  // Real-time subscriptions
+  sb.channel('seeds-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'seeds' }, () => loadSeeds().then(() => { renderSeeds(); renderDashboard(); }))
+    .subscribe();
+  sb.channel('requests-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => loadRequests().then(() => { renderRequests(); updatePendingBadge(); }))
+    .subscribe();
+}
+
+function setLdr(pct, txt) {
+  document.getElementById('lbarFill').style.width = pct + '%';
+  document.getElementById('lbarTxt').textContent  = txt;
+}
+
+function setDbPill(on) {
+  const el = document.getElementById('dbPill');
+  const tx = document.getElementById('dbTxt');
+  el.className = 'db-pill ' + (on ? 'on' : 'off');
+  tx.textContent = on ? 'Supabase Live' : 'Connection Error';
+}
+
+// ─── SUPABASE DATA LOADERS ────────────────────────
+async function loadSeeds() {
+  const { data, error } = await sb.from('seeds').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  seeds = data || [];
+  renderSeeds();
+}
+
+async function loadRequests() {
+  const { data, error } = await sb.from('requests').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  requests = data || [];
+  renderRequests();
+  updatePendingBadge();
+}
+
+// ─── ACCOUNTS (admin creates every account — no self-registration) ──
+let accounts = [];
+
+async function loadAccounts() {
+  const el = document.getElementById('accountsBody');
+  el.innerHTML = '<tr><td colspan="7" class="text-center" style="padding:20px;color:var(--ts)"><i class="fas fa-spinner fa-spin me-2"></i>Loading accounts...</td></tr>';
+  try {
+    const { data, error } = await sb.from('users').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    accounts = data || [];
+    renderAccounts();
+  } catch (e) {
+    el.innerHTML = `<tr><td colspan="7" class="text-center" style="padding:20px;color:#c62828">Error loading accounts: ${e.message}</td></tr>`;
+  }
+}
+
+function renderAccounts() {
+  const el = document.getElementById('accountsBody');
+  if (!accounts.length) { el.innerHTML = '<tr><td colspan="7" class="text-center" style="padding:20px;color:var(--ts)">No accounts yet</td></tr>'; return; }
+  el.innerHTML = accounts.map(u => {
+    const roleBadge = u.role === 'admin' ? '<span class="bs ap">Administrator</span>' : '<span class="bs pn">Personnel</span>';
+    const pwBadge = u.must_change_password ? '<span class="bs lw">Must change on next login</span>' : '<span class="bs av">Password set</span>';
+    const created = u.created_at ? new Date(u.created_at).toLocaleDateString('en-PH') : '—';
+    const isSelf = currentUser && u.id === currentUser.uid;
+    return `<tr>
+      <td><strong>${u.username}</strong>${isSelf ? ' <span style="color:var(--ts);font-size:11px">(you)</span>' : ''}</td>
+      <td>${u.display_name || '—'}</td>
+      <td>${roleBadge}</td>
+      <td>${u.department || '—'}</td>
+      <td>${pwBadge}</td>
+      <td>${created}</td>
+      <td>${u.must_change_password ? '' : `<button class="bsa ba" onclick="forceResetPassword('${u.id}','${(u.username||'').replace(/'/g,"\\'")}')"><i class="fas fa-rotate-left me-1"></i>Force Reset</button>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function forceResetPassword(uid, username) {
+  if (!confirm(`Require "${username}" to set a new password on their next login?`)) return;
+  try {
+    const { error } = await sb.from('users').update({ must_change_password: true }).eq('id', uid);
+    if (error) throw error;
+    addAudit('Forced Password Reset', { seedName: username });
+    toast('Password reset required for ' + username + '.', 's');
+    loadAccounts();
+  } catch (e) {
+    toast('Error: ' + e.message, 'e');
+  }
+}
+
+async function createAccount() {
+  const role     = document.getElementById('caRole').value;
+  const username = document.getElementById('caUsername').value.trim().toLowerCase();
+  const dispName = document.getElementById('caDisplayName').value.trim();
+  const dept     = document.getElementById('caDept').value.trim();
+  const tempPass = document.getElementById('caTempPass').value;
+  const errEl    = document.getElementById('caErr');
+  const btn      = document.getElementById('btnCreateAccount');
+  errEl.style.display = 'none';
+
+  if (!username || !dispName || !tempPass) { errEl.textContent = 'Please fill in all required fields.'; errEl.style.display = 'block'; return; }
+  if (username.length < 3)                 { errEl.textContent = 'Username must be at least 3 characters.'; errEl.style.display = 'block'; return; }
+  if (!/^[a-z0-9._-]+$/.test(username))    { errEl.textContent = 'Username may only contain letters, numbers, dots, underscores, and hyphens.'; errEl.style.display = 'block'; return; }
+  if (tempPass.length < 6)                 { errEl.textContent = 'Temporary password must be at least 6 characters.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px"></span>Creating...';
+
+  // Use an isolated Supabase client for the signUp call so it never
+  // touches (or replaces) the currently signed-in admin session.
+  const sbTemp = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+
+  try {
+    const email = username + '@denrtalipan.sis';
+    const { data: authData, error: authErr } = await sbTemp.auth.signUp({ email, password: tempPass });
+    if (authErr) throw new Error(authErr.message.includes('already registered') ? 'Username already taken. Choose another.' : authErr.message);
+    if (!authData.user) throw new Error('Account could not be created. Confirm email sign-ups are disabled in Supabase Auth settings.');
+
+    const { error: insertErr } = await sb.from('users').insert({
+      id: authData.user.id,
+      username, role,
+      display_name: dispName,
+      email: '', department: dept, phone: '',
+      must_change_password: true,
+      created_by: currentUser.username
+    });
+    if (insertErr) throw new Error(insertErr.message);
+
+    await sbTemp.auth.signOut();
+
+    addAudit('Created Account', { seedName: `${username} (${role})` });
+    toast(`Account "${username}" created.`, 's');
+    bootstrap.Modal.getInstance(document.getElementById('modalCreateAccount')).hide();
+    ['caUsername','caDisplayName','caDept','caTempPass'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('caRole').value = 'personnel';
+    loadAccounts();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-save me-2"></i>Create Account';
+  }
+}
+
+// ─── ADD SEED ──────────────────────────────────────
+async function addSeed() {
+  const name = document.getElementById('mAddName').value.trim();
+  const qty  = parseInt(document.getElementById('mAddQty').value) || 0;
+  const desc = document.getElementById('mAddDesc').value.trim();
+  const file = document.getElementById('mAddImg').files[0];
+  if (!name || !file) { toast('Seed name and image are required.', 'e'); return; }
+  const btn = document.getElementById('btnAddSeed');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Saving...';
+  try {
+    const img = await toBase64(file);
+    const { error } = await sb.from('seeds').insert({ name, stock: qty, requested: 0, description: desc, image: img });
+    if (error) throw error;
+    addAudit('Added Seed', { seedName: name, stock: qty });
+    toast(`✓ "${name}" saved to Supabase!`, 's');
+    ['mAddName','mAddQty','mAddDesc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('mAddImg').value = '';
+    bootstrap.Modal.getInstance(document.getElementById('modalAddSeed')).hide();
+  } catch(e) { toast('Error: ' + e.message, 'e'); }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-save me-2"></i>Save to Supabase';
+}
+
+// ─── EDIT SEED ─────────────────────────────────────
+function openEdit(id) {
+  editingId = id;
+  const s = seeds.find(x => x.id === id);
+  document.getElementById('editSeedId').value = id;
+  document.getElementById('editName').value   = s.name;
+  document.getElementById('editQty').value    = s.stock;
+  document.getElementById('editDesc').value   = s.description || '';
+  document.getElementById('editImgPrev').src  = s.image || '';
+  document.getElementById('editImg').value    = '';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSeed')).show();
+}
+
+async function saveEdit() {
+  const id   = parseInt(document.getElementById('editSeedId').value);
+  const name = document.getElementById('editName').value.trim();
+  const qty  = parseInt(document.getElementById('editQty').value) || 0;
+  const desc = document.getElementById('editDesc').value.trim();
+  const file = document.getElementById('editImg').files[0];
+  if (!name) { toast('Seed name is required.', 'e'); return; }
+  const btn = document.getElementById('btnEditSave');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Saving...';
+  try {
+    const s = seeds.find(x => x.id === id);
+    let img = s ? s.image : '';
+    if (file) img = await toBase64(file);
+    const { error } = await sb.from('seeds').update({ name, stock: qty, description: desc, image: img, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+    addAudit('Edited Seed', { seedName: name, stock: qty });
+    toast(`✓ "${name}" updated!`, 's');
+    bootstrap.Modal.getInstance(document.getElementById('modalEditSeed')).hide();
+  } catch(e) { toast('Update failed: ' + e.message, 'e'); }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-save me-2"></i>Save Changes';
+}
+
+async function deleteSeed() {
+  const id = parseInt(document.getElementById('editSeedId').value);
+  const s  = seeds.find(x => x.id === id);
+  if (!confirm(`Delete "${s ? s.name : 'this seed'}" permanently?`)) return;
+  try {
+    const { error } = await sb.from('seeds').delete().eq('id', id);
+    if (error) throw error;
+    addAudit('Deleted Seed', { seedName: s ? s.name : id });
+    toast('Seed deleted.', 'i');
+    bootstrap.Modal.getInstance(document.getElementById('modalEditSeed')).hide();
+  } catch(e) { toast('Delete failed: ' + e.message, 'e'); }
+}
+
+// ─── ADJUST STOCK ──────────────────────────────────
+function openAdjust(id) {
+  adjustId = id;
+  const s = seeds.find(x => x.id === id);
+  document.getElementById('adjName').textContent = s.name;
+  document.getElementById('adjId').value    = id;
+  document.getElementById('adjCurrent').value = s.stock;
+  document.getElementById('adjReason').value  = '';
+  document.getElementById('adjNotes').value   = '';
+  document.getElementById('adjNewQty').value  = '';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAdjust')).show();
+}
+
+async function applyAdjust() {
+  const id     = parseInt(document.getElementById('adjId').value);
+  const reason = document.getElementById('adjReason').value;
+  const notes  = document.getElementById('adjNotes').value.trim();
+  const newQty = parseInt(document.getElementById('adjNewQty').value);
+  const s      = seeds.find(x => x.id === id);
+  if (!reason || isNaN(newQty)) { toast('Reason and new quantity are required.', 'e'); return; }
+  const btn = document.getElementById('btnAdj');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Applying...';
+  try {
+    const { error } = await sb.from('seeds').update({ stock: newQty, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+    addAudit('Adjusted Stock', { seedName: s ? s.name : id, oldStock: s ? s.stock : '?', newStock: newQty, reason });
+    toast(`✓ Stock updated to ${newQty} units.`, 's');
+    bootstrap.Modal.getInstance(document.getElementById('modalAdjust')).hide();
+  } catch(e) { toast('Failed: ' + e.message, 'e'); }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-check me-2"></i>Apply';
+}
+
+// ─── REQUESTS ──────────────────────────────────────
+function openReview(id) {
+  reviewId = id;
+  const r = requests.find(x => x.id === id);
+  const s = seeds.find(x => x.name === r.seed_name);
+  document.getElementById('rvId').value        = id;
+  document.getElementById('rvSeed').value      = r.seed_name;
+  document.getElementById('rvUser').value      = r.username;
+  document.getElementById('rvQty').value       = r.quantity + ' units';
+  document.getElementById('rvAvail').value     = (s ? s.stock : '?') + ' units available';
+  document.getElementById('rvNotes').value     = r.notes || 'No notes.';
+  document.getElementById('rvAdminNotes').value = r.admin_notes || '';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalReview')).show();
+}
+
+async function actRequest(status) {
+  const id         = parseInt(document.getElementById('rvId').value);
+  const adminNotes = document.getElementById('rvAdminNotes').value.trim();
+  if (!adminNotes) { toast(`Please enter ${status === 'Approved' ? 'approval' : 'rejection'} notes.`, 'e'); return; }
+  const r = requests.find(x => x.id === id);
+  try {
+    const { error } = await sb.from('requests').update({
+      status, admin_notes: adminNotes,
+      reviewed_by: currentUser.username,
+      reviewed_at: new Date().toISOString()
+    }).eq('id', id);
+    if (error) throw error;
+    // Deduct stock on approval
+    if (status === 'Approved') {
+      const s = seeds.find(x => x.name === r.seed_name);
+      if (s) {
+        await sb.from('seeds').update({ stock: Math.max(0, s.stock - r.quantity), requested: (s.requested || 0) + 1, updated_at: new Date().toISOString() }).eq('id', s.id);
+      }
+    }
+    addAudit(status + ' Request', { seedName: r.seed_name, username: r.username, quantity: r.quantity });
+    toast(`✓ Request ${status.toLowerCase()}.`, 's');
+    bootstrap.Modal.getInstance(document.getElementById('modalReview')).hide();
+  } catch(e) { toast('Failed: ' + e.message, 'e'); }
+}
+
+function filterReqs(f, btn) {
+  reqFilter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderRequests();
+}
+
+// ─── AUDIT LOG ─────────────────────────────────────
+function loadAuditLogs() {
+  auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+  renderAudit();
+}
+
+function addAudit(action, details) {
+  const entry = { action, details, username: currentUser.username, ts: new Date().toLocaleString() };
+  auditLogs.unshift(entry);
+  if (auditLogs.length > 50) auditLogs.pop();
+  localStorage.setItem('auditLogs', JSON.stringify(auditLogs));
+  // Also persist to Supabase audit_logs table
+  sb.from('audit_logs').insert({ action, details: JSON.stringify(details), username: currentUser.username }).then(() => {});
+  renderAudit();
+}
+
+// ─── RENDER SEEDS ──────────────────────────────────
+function renderSeeds() {
+  const body = document.getElementById('seedBody');
+  if (!seeds.length) { body.innerHTML = '<tr><td colspan="7"><div class="empty"><i class="fas fa-seedling"></i><p>No seeds yet. Add your first seed!</p></div></td></tr>'; return; }
+  body.innerHTML = seeds.map(s => {
+    const badge = s.stock >= 50 ? '<span class="bs av">Available</span>' : s.stock > 0 ? '<span class="bs lw">Low Stock</span>' : '<span class="bs ot">Out of Stock</span>';
+    const upd   = s.updated_at ? new Date(s.updated_at).toLocaleDateString('en-PH') : '—';
+    return `<tr>
+      <td><img src="${s.image||''}" class="sthumb" onerror="this.src='https://placehold.co/38x38/e8f5e9/2e7d32?text=S'"></td>
+      <td><strong>${s.name}</strong>${s.description ? `<br><span style="font-size:11px;color:var(--ts)">${s.description}</span>` : ''}</td>
+      <td><strong>${(s.stock||0).toLocaleString()}</strong></td>
+      <td>${s.requested||0}</td>
+      <td>${badge}</td>
+      <td style="font-size:11px;color:var(--ts)">${upd}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="bsa bl" onclick="openEdit(${s.id})"><i class="fas fa-edit me-1"></i>Edit</button>
+        <button class="bsa ba" onclick="openAdjust(${s.id})"><i class="fas fa-sliders-h me-1"></i>Adjust</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── RENDER REQUESTS ───────────────────────────────
+function renderRequests() {
+  const body = document.getElementById('reqBody');
+  const list = reqFilter === 'All' ? requests : requests.filter(r => r.status === reqFilter);
+  if (!list.length) { body.innerHTML = `<tr><td colspan="7"><div class="empty"><i class="fas fa-clipboard"></i><p>No ${reqFilter === 'All' ? '' : reqFilter.toLowerCase() + ' '}requests found.</p></div></td></tr>`; return; }
+  body.innerHTML = list.map(r => {
+    const badge   = r.status === 'Pending' ? '<span class="bs pn">Pending</span>' : r.status === 'Approved' ? '<span class="bs ap">Approved</span>' : '<span class="bs rj">Rejected</span>';
+    const actions = r.status === 'Pending' ? `<button class="bsa bl" onclick="openReview(${r.id})"><i class="fas fa-eye me-1"></i>Review</button>` : `<span style="font-size:11px;color:var(--ts)">${r.admin_notes ? r.admin_notes.substring(0,25)+'…' : '—'}</span>`;
+    return `<tr>
+      <td><strong>${r.username}</strong></td>
+      <td>${r.seed_name}</td>
+      <td>${r.quantity}</td>
+      <td style="font-size:12px">${r.date_str||'—'}</td>
+      <td>${badge}</td>
+      <td style="font-size:11px;color:var(--ts)">${r.notes ? r.notes.substring(0,30)+'…' : '—'}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updatePendingBadge() {
+  const cnt = requests.filter(r => r.status === 'Pending').length;
+  const el  = document.getElementById('pendingBadge');
+  cnt > 0 ? (el.textContent = cnt, el.classList.remove('dn')) : el.classList.add('dn');
+}
+
+// ─── RENDER DASHBOARD ──────────────────────────────
+function renderDashboard() {
+  document.getElementById('dTotal').textContent = seeds.length;
+  document.getElementById('dAvail').textContent = seeds.filter(s => s.stock >= 50).length;
+  document.getElementById('dLow').textContent   = seeds.filter(s => s.stock > 0 && s.stock < 50).length;
+  document.getElementById('dOut').textContent   = seeds.filter(s => s.stock === 0).length;
+  const top = [...seeds].sort((a,b) => (b.requested||0)-(a.requested||0))[0];
+  if (top) {
+    document.getElementById('topSeedName').textContent  = top.name;
+    document.getElementById('topSeedCount').textContent = top.requested || 0;
+    document.getElementById('topSeedImg').src           = top.image || '';
+  }
+  const ctx  = document.getElementById('chartCanvas').getContext('2d');
+  if (chart) chart.destroy();
+  const top5 = [...seeds].sort((a,b) => (b.requested||0)-(a.requested||0)).slice(0,5);
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: top5.map(s => s.name), datasets: [{ label:'Requests', data: top5.map(s => s.requested||0), backgroundColor:'#4caf50', borderRadius:5 }] },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,ticks:{stepSize:1}}} }
+  });
+}
+
+// ─── RENDER AUDIT ──────────────────────────────────
+function renderAudit() {
+  const el = document.getElementById('auditBox');
+  if (!auditLogs.length) { el.innerHTML = '<div class="empty"><i class="fas fa-scroll"></i><p>No audit activity yet</p></div>'; return; }
+  const map = { 'Added Seed':'fas fa-plus|g','Edited Seed':'fas fa-edit|b','Adjusted Stock':'fas fa-sliders-h|a','Approved Request':'fas fa-check|g','Rejected Request':'fas fa-times|r','Deleted Seed':'fas fa-trash|r' };
+  el.innerHTML = auditLogs.slice(0,10).map(e => {
+    const [ic,cls] = (map[e.action]||'fas fa-info|b').split('|');
+    return `<div class="trail-item"><div class="tdot ${cls}"><i class="${ic}"></i></div><div><div class="tt">${e.action}: ${e.details.seedName||''}</div><div class="tm"><strong>${e.username}</strong> · ${e.ts}</div></div></div>`;
+  }).join('');
+}
+
+// ─── RENDER LOGIN TRAIL ────────────────────────────
+async function renderLoginTrail() {
+  const el = document.getElementById('trailBox');
+  el.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div>';
+  try {
+    const { data, error } = await sb.from('login_trail').select('*').order('login_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    if (!data || !data.length) { el.innerHTML = '<div class="empty"><i class="fas fa-history"></i><p>No login activity yet</p></div>'; return; }
+    el.innerHTML = data.map(e => `<div class="trail-item">
+      <div class="tdot b"><i class="fas fa-user-check"></i></div>
+      <div><div class="tt">${e.username}</div>
+      <div class="tm"><span class="bs ${e.role==='admin'?'ap':'pn'}">${(e.role||'').toUpperCase()}</span> · ${new Date(e.login_at).toLocaleString('en-PH')}</div></div>
+    </div>`).join('');
+  } catch(e) {
+    el.innerHTML = `<div class="empty"><i class="fas fa-exclamation-triangle"></i><p>Error loading: ${e.message}</p></div>`;
+  }
+}
+
+async function clearTrail() {
+  if (!confirm('Clear all login history from Supabase?')) return;
+  await sb.from('login_trail').delete().neq('id', 0);
+  renderLoginTrail();
+  toast('Login trail cleared.', 'i');
+}
+
+// ─── REPORTS ───────────────────────────────────────
+function generateReport() {
+  document.getElementById('rTotal').textContent  = seeds.length;
+  document.getElementById('rUnits').textContent  = seeds.reduce((s,x)=>s+(x.stock||0),0).toLocaleString();
+  document.getElementById('rOut').textContent    = seeds.filter(x=>x.stock===0).length;
+  document.getElementById('rReqs').textContent   = requests.length;
+  const top    = [...seeds].sort((a,b)=>(b.requested||0)-(a.requested||0))[0];
+  const lowest = [...seeds].filter(x=>x.stock>0).sort((a,b)=>a.stock-b.stock)[0];
+  document.getElementById('rTopSeed').textContent  = top    ? top.name    : '—';
+  document.getElementById('rTopCount').textContent  = top    ? top.requested+' requests' : '—';
+  document.getElementById('rLowest').textContent    = lowest ? lowest.name : '—';
+  document.getElementById('rLowestN').textContent   = lowest ? lowest.stock+' units remaining' : '—';
+  document.getElementById('rSeedBody').innerHTML = seeds.map(s => {
+    const badge  = s.stock>=50?'<span class="bs av">Available</span>':s.stock>0?'<span class="bs lw">Low Stock</span>':'<span class="bs ot">Out of Stock</span>';
+    const health = s.stock===0?'<span style="color:#c62828;font-weight:600">CRITICAL</span>':s.stock<50?'<span style="color:#f57f17;font-weight:600">WARNING</span>':'<span style="color:#2e7d32;font-weight:600">Healthy</span>';
+    return `<tr><td><strong>${s.name}</strong></td><td>${(s.stock||0).toLocaleString()}</td><td>${badge}</td><td>${s.requested||0}</td><td>${health}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="text-center" style="padding:20px;color:var(--ts)">No seeds</td></tr>';
+  document.getElementById('rReqBody').innerHTML = requests.slice(0,10).map(r => {
+    const b = r.status==='Pending'?'<span class="bs pn">Pending</span>':r.status==='Approved'?'<span class="bs ap">Approved</span>':'<span class="bs rj">Rejected</span>';
+    return `<tr><td>${r.username}</td><td>${r.seed_name}</td><td>${r.quantity}</td><td>${b}</td><td>${r.date_str||'—'}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="text-center" style="padding:20px;color:var(--ts)">No requests</td></tr>';
+}
+
+function exportExcel() {
+  if (typeof XLSX === 'undefined') {
+    toast('Excel library failed to load. Check your internet connection and refresh the page.', 'e');
+    return;
+  }
+  if (!seeds.length && !requests.length) {
+    toast('Nothing to export yet — no seed or request data loaded.', 'e');
+    return;
+  }
+  try {
+    const rows = [
+      ['DENR TALIPAN SEED INVENTORY REPORT'],['Generated: '+new Date().toLocaleString()],[],
+      ['SEED INVENTORY'],['Name','Stock','Requests','Status'],
+      ...seeds.map(s=>[s.name,s.stock||0,s.requested||0,s.stock===0?'Out of Stock':s.stock<50?'Low Stock':'Available']),
+      [],['PERSONNEL REQUESTS'],['Personnel','Seed','Qty','Status','Date'],
+      ...requests.map(r=>[r.username,r.seed_name,r.quantity,r.status,r.date_str||''])
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 16 }, { wch: 14 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Report');
+    XLSX.writeFile(wb, 'DENR_SeedReport_'+Date.now()+'.xlsx');
+    toast('Excel report downloaded.', 's');
+  } catch (e) {
+    console.error(e);
+    toast('Could not generate the Excel file: ' + e.message, 'e');
+  }
+}
+
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF(); let y = 18;
+  doc.setFontSize(13); doc.setFont(undefined,'bold');
+  doc.text('DENR TALIPAN — SEED INVENTORY REPORT', 20, y); y += 7;
+  doc.setFontSize(9); doc.setFont(undefined,'normal');
+  doc.text('Generated: '+new Date().toLocaleString(), 20, y); y += 9;
+  doc.autoTable({ head:[['Seed','Stock','Requests','Status']], body:seeds.map(s=>[s.name,s.stock||0,s.requested||0,s.stock===0?'Out of Stock':s.stock<50?'Low Stock':'Available']), startY:y, margin:20, headStyles:{fillColor:[46,125,50]} });
+  y = doc.lastAutoTable.finalY + 10;
+  doc.autoTable({ head:[['Personnel','Seed','Qty','Status','Date']], body:requests.slice(0,15).map(r=>[r.username,r.seed_name,r.quantity,r.status,r.date_str||'']), startY:y, margin:20, headStyles:{fillColor:[21,101,192]} });
+  doc.save('DENR_SeedReport_'+Date.now()+'.pdf');
+}
+
+// ─── PROFILE ───────────────────────────────────────
+function changePic(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => { localStorage.setItem('adminPic_'+currentUser.username, ev.target.result); updateUserDisplay(); };
+  r.readAsDataURL(file);
+}
+
+function saveProfile() {
+  const name = document.getElementById('adminName').value.trim();
+  if (!name) { toast('Display name is required.', 'e'); return; }
+  localStorage.setItem('adminProfile_'+currentUser.username, JSON.stringify({
+    name, email: document.getElementById('adminEmail').value.trim(),
+    dept: document.getElementById('adminDept').value.trim(),
+    phone: document.getElementById('adminPhone').value.trim()
+  }));
+  updateUserDisplay();
+  toast('✓ Profile updated!', 's');
+}
+
+function loadProfile() {
+  const p = JSON.parse(localStorage.getItem('adminProfile_'+(currentUser?.username||'')) || '{}');
+  document.getElementById('adminName').value  = p.name  || currentUser?.username || '';
+  document.getElementById('adminEmail').value = p.email || '';
+  document.getElementById('adminDept').value  = p.dept  || '';
+  document.getElementById('adminPhone').value = p.phone || '';
+}
+
+function updateUserDisplay() {
+  if (!currentUser) return;
+  const p   = JSON.parse(localStorage.getItem('adminProfile_'+currentUser.username) || '{}');
+  const name = p.name || currentUser.username || 'Admin';
+  const pic  = localStorage.getItem('adminPic_'+currentUser.username);
+  document.getElementById('sbName').textContent  = name;
+  document.getElementById('sbInit').textContent  = name.charAt(0).toUpperCase();
+  document.getElementById('adminUsernameDisp').textContent = currentUser.username;
+  if (pic) {
+    document.getElementById('sbAvatarImg').src = pic; document.getElementById('sbAvatarImg').style.display = 'block';
+    document.getElementById('sbInit').style.display = 'none';
+    document.getElementById('adminProfImg').src = pic; document.getElementById('adminProfImg').style.display = 'block';
+    document.getElementById('adminPicIcon').style.display = 'none';
+  } else {
+    document.getElementById('sbAvatarImg').style.display = 'none'; document.getElementById('sbInit').style.display = 'block';
+    document.getElementById('adminProfImg').style.display = 'none'; document.getElementById('adminPicIcon').style.display = 'block';
+  }
+  loadProfile();
+}
+
+// ─── PAGE SWITCH ───────────────────────────────────
+const pages  = { dashboard:'pg-dashboard', seeds:'pg-seeds', requests:'pg-requests', reports:'pg-reports', loginTrail:'pg-loginTrail', users:'pg-users', accounts:'pg-accounts' };
+const titles = { dashboard:'Dashboard', seeds:'Seed Inventory', requests:'Approve Requests', reports:'Reports', loginTrail:'Login Trails', users:'Users', accounts:'Accounts' };
+
+function gotoPage(key) {
+  Object.values(pages).forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(pages[key]).classList.add('active');
+  document.querySelectorAll('.ni:not(.lo)').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('n-'+key); if (nav) nav.classList.add('active');
+  document.getElementById('tbTitle').textContent = titles[key] || key;
+  if (key === 'dashboard')  { renderDashboard(); renderAudit(); }
+  if (key === 'seeds')      renderSeeds();
+  if (key === 'requests')   renderRequests();
+  if (key === 'reports')    generateReport();
+  if (key === 'loginTrail') renderLoginTrail();
+  if (key === 'users')      updateUserDisplay();
+  if (key === 'accounts')   loadAccounts();
+}
+
+// ─── AUTH ──────────────────────────────────────────
+function doLogout() {
+  if (!confirm('Log out of DENR Talipan SIS?')) return;
+  sb.auth.signOut();
+  localStorage.removeItem('currentUser');
+  window.location.href = 'index.html';
+}
+
+// ─── HELPERS ───────────────────────────────────────
+function toBase64(file) {
+  return new Promise((res,rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = () => rej(new Error('Read failed')); r.readAsDataURL(file); });
+}
+
+function toast(msg, type='i') {
+  const el = document.createElement('div');
+  el.className = 'toast-m ' + type;
+  el.innerHTML = `<i class="fas ${type==='s'?'fa-check-circle':type==='e'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${msg}`;
+  document.getElementById('toastBox').prepend(el);
+  setTimeout(() => el.remove(), 3600);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('tbTime').innerHTML =
+    now.toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'}) + '<br>' +
+    now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ─── INIT ──────────────────────────────────────────
+boot();
+</script>
+</body>
+</html>

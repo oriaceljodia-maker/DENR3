@@ -1,0 +1,54 @@
+# ════════════════════════════════════════════════════════════
+#  DENR Talipan – Seed Inventory System
+#  Netlify Configuration
+# ════════════════════════════════════════════════════════════
+
+[build]
+  publish = "."
+
+# ── REDIRECT RULES ──────────────────────────────────────────
+# Root goes to login page
+[[redirects]]
+  from   = "/"
+  to     = "/index.html"
+  status = 200
+
+# Protect admin page — anyone hitting /admin.html directly
+# will be served the page (auth is enforced by JS session check)
+[[redirects]]
+  from   = "/admin"
+  to     = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from   = "/personnel"
+  to     = "/personnel.html"
+  status = 200
+
+# Catch-all: send unknown routes back to login
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+# ── SECURITY HEADERS ─────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-XSS-Protection       = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "camera=(), microphone=(), geolocation=()"
+
+# Allow Supabase and CDN resources
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self' https://*.supabase.co; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co;"
+
+# Cache static assets
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

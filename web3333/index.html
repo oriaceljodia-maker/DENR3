@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DENR Talipan – Seed Inventory System · Sign In</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body,html{height:100%;}
+  body{font-family:'Inter',sans-serif;background:#0a2e12;}
+
+  /* ── GOV BANNER ── */
+  .gov-banner{background:linear-gradient(90deg,#1a5c0a,#2d7a12,#1a5c0a);border-bottom:3px solid #4caf50;padding:10px 40px;display:flex;align-items:center;gap:16px;position:relative;z-index:10;}
+  .gov-logo {
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.gov-logo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+  /* .gov-logo{width:44px;height:44px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;} */
+  .gov-dept{color:#a5d6a7;font-size:10.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;}
+  .gov-name{color:#fff;font-size:13.5px;font-weight:700;line-height:1.2;}
+  .gov-branch{color:#81c784;font-size:11px;}
+  .gov-right{margin-left:auto;text-align:right;}
+  .gov-right .t{color:#fff;font-size:12.5px;font-weight:600;}
+  .gov-right .s{color:#a5d6a7;font-size:11px;}
+  
+
+  /* ── AUTH SHELL ── */
+  .auth-shell{min-height:calc(100vh - 65px);display:grid;grid-template-columns:1.15fr 1fr;}
+  .auth-visual{position:relative;background:
+      radial-gradient(ellipse at 25% 20%,rgba(76,175,80,.22) 0%,transparent 55%),
+      radial-gradient(ellipse at 80% 75%,rgba(139,195,74,.16) 0%,transparent 55%),
+      #0d3d1a;
+    padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
+  .auth-visual::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:26px 26px;opacity:.35;pointer-events:none;}
+  .seal-mark{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#2e7d32,#4caf50);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:26px;box-shadow:0 8px 24px rgba(0,0,0,.25);position:relative;z-index:1;}
+  .eyebrow{color:#81c784;font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:14px;position:relative;z-index:1;}
+  .auth-visual h1{color:#fff;font-size:33px;font-weight:800;line-height:1.25;margin-bottom:18px;max-width:480px;position:relative;z-index:1;}
+  .lede{color:#c8e6c9;font-size:14.5px;line-height:1.7;max-width:460px;position:relative;z-index:1;}
+  .auth-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;z-index:1;}
+  .auth-stats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:16px 14px;backdrop-filter:blur(6px);}
+  .auth-stats b{display:block;color:#fff;font-size:15px;font-weight:700;margin-bottom:3px;}
+  .auth-stats span{color:#a5d6a7;font-size:11.5px;}
+
+  /* ── FORM SIDE ── */
+  .auth-form-wrap{display:flex;align-items:center;justify-content:center;padding:40px 32px;background:#f4f8f4;}
+  .auth-card{width:100%;max-width:400px;}
+  .auth-card h2{color:#12271a;font-size:22px;font-weight:800;}
+  .auth-card .sub{color:#607d67;font-size:13px;margin-top:2px;margin-bottom:22px;}
+
+  .role-tabs{display:flex;background:#e4ede4;border-radius:10px;padding:4px;margin-bottom:22px;gap:4px;}
+  .role-tab{flex:1;border:none;background:transparent;padding:9px 6px;border-radius:8px;font-size:12.5px;font-weight:600;color:#607d67;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;}
+  .role-tab.active{background:#fff;color:#1b5e20;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#607d67;margin-bottom:6px;}
+  .field .inp-wrap{position:relative;}
+  .field input{width:100%;background:#fff;border:1px solid #d3ded3;border-radius:9px;padding:11px 40px 11px 14px;font-size:14px;color:#12271a;outline:none;transition:all .15s;font-family:'Inter',sans-serif;}
+  .field input::placeholder{color:#9fb3a2;}
+  .field input:focus{border-color:#4caf50;box-shadow:0 0 0 3px rgba(76,175,80,.14);}
+  .field .inp-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#8fa695;font-size:13px;cursor:pointer;}
+
+  .btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,#2e7d32,#43a047);border:none;border-radius:9px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;}
+  .btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#1b5e20,#388e3c);transform:translateY(-1px);box-shadow:0 6px 16px rgba(46,125,50,.35);}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .btn-link-plain{background:none;border:none;color:#607d67;font-size:12.5px;cursor:pointer;text-decoration:underline;font-family:'Inter',sans-serif;padding:0;}
+
+  .error-text{font-size:12.5px;background:rgba(198,40,40,.08);border:1px solid rgba(198,40,40,.2);color:#b71c1c;padding:9px 13px;border-radius:8px;margin-top:14px;display:none;}
+  .error-text.show{display:block;}
+  .success-text{font-size:12.5px;background:rgba(46,125,50,.08);border:1px solid rgba(46,125,50,.2);color:#1b5e20;padding:9px 13px;border-radius:8px;margin-top:14px;display:none;}
+  .success-text.show{display:block;}
+
+  .auth-foot{margin-top:22px;font-size:12px;color:#7a8f7f;background:#fff;border:1px solid #dce6dc;border-radius:9px;padding:12px 14px;line-height:1.55;}
+  .auth-foot i{color:#4caf50;margin-right:5px;}
+
+  .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  #pageLoader{position:fixed;inset:0;background:#0a2e12;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px;}
+  #pageLoader .ldr-icon{font-size:44px;}
+  #pageLoader p{color:#81c784;font-size:13px;}
+  .loader-bar{width:200px;height:3px;background:rgba(76,175,80,.2);border-radius:2px;overflow:hidden;}
+  .loader-fill{height:100%;background:#4caf50;border-radius:2px;animation:lfill 1.2s ease forwards;}
+  @keyframes lfill{from{width:0}to{width:100%}}
+
+  .page-footer{text-align:center;padding:14px;color:#3a5c40;font-size:11px;background:#0a2e12;}
+
+  @media(max-width:860px){
+    .auth-shell{grid-template-columns:1fr;}
+    .auth-visual{padding:34px 30px;min-height:280px;}
+    .auth-visual h1{font-size:24px;}
+    .auth-stats{grid-template-columns:1fr 1fr;}
+    .gov-right{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="pageLoader">
+  <div class="ldr-icon">🌱</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <p>Loading DENR Talipan Seed Inventory System...</p>
+</div>
+
+<!-- GOV BANNER -->
+<div class="gov-banner">
+  <!-- <div class="gov-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/2/26/DENR_Philippines_Official_Logo.jpg" alt="DENR Logo"></div> -->
+   <!-- <div class="gov-logo">🌿</div> -->
+  <div class="gov-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/2/26/DENR_Philippines_Official_Logo.jpg" alt="DENR Logo"></div>
+  <div>
+    <div class="gov-dept">Republic of the Philippines</div>
+    <div class="gov-name">Department of Environment and Natural Resources</div>
+    <div class="gov-branch">DENR Talipan, Pagbilao, Quezon</div>
+  </div>
+  <div class="gov-right">
+    <div class="t">Seed Bank Management System</div>
+    <div class="s">Official Government Web Application</div>
+  </div>
+</div>
+
+<div class="auth-shell">
+  <!-- LEFT VISUAL PANEL -->
+  <aside class="auth-visual">
+    <div>
+      <div class="seal-mark">🌱</div>
+      <div class="eyebrow">DENR Talipan · Pagbilao, Quezon</div>
+      <h1>Seed Inventory System</h1>
+      <p class="lede">One secure record of truth for seed stock, requests, and distribution —
+        real-time for personnel, streamlined for administrators, fully auditable.</p>
+    </div>
+    <div class="auth-stats">
+      <div><b>Real-time</b><span>Supabase-synced stock</span></div>
+      <div><b>Role-based</b><span>Admin &amp; personnel access</span></div>
+      <div><b>Audited</b><span>Every login &amp; action logged</span></div>
+    </div>
+  </aside>
+
+  <!-- RIGHT FORM PANEL -->
+  <div class="auth-form-wrap">
+
+    <!-- SIGN IN CARD -->
+    <div class="auth-card" id="loginCard">
+      <h2>Sign in</h2>
+      <p class="sub">Use the account issued by your administrator.</p>
+
+      <div class="role-tabs" role="tablist" aria-label="Account type">
+        <button class="role-tab active" data-role="admin" type="button">Administrator</button>
+        <button class="role-tab" data-role="personnel" type="button">Personnel</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <div class="inp-wrap">
+            <input id="loginUser" type="text" autocomplete="username" placeholder="Enter your username" required>
+            <i class="fas fa-user inp-icon"></i>
+          </div>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="inp-wrap">
+            <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+            <i class="fas fa-key inp-icon" id="toggleLogin" onclick="togglePw('loginPass','toggleLogin')"></i>
+          </div>
+        </div>
+        <div class="error-text" id="loginErr"></div>
+        <button class="btn-primary" id="btnLogin" type="submit"><i class="fas fa-sign-in-alt me-2"></i>Sign In to Portal</button>
+      </form>
+
+      <div class="auth-foot"><i class="fas fa-shield-halved"></i>Accounts are created only by a system administrator. If you don't have login credentials or need a password reset, please contact your DENR Talipan administrator directly.</div>
+    </div>
+
+    <!-- FORCE PASSWORD CHANGE CARD (hidden until required) -->
+    <div class="auth-card" id="pwCard" style="display:none">
+      <h2>Set a new password</h2>
+      <p class="sub">For your security, you must set a new password before continuing.</p>
+
+      <form id="pw-form" novalidate>
+        <div class="field">
+          <label for="newPass">New Password</label>
+          <div class="inp-wrap">
+            <input id="newPass" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" required>
+            <i class="fas fa-key inp-icon" id="toggleNewPass" onclick="togglePw('newPass','toggleNewPass')"></i>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newPassConfirm">Confirm New Password</label>
+          <div class="inp-wrap">
+            <input id="newPassConfirm" type="password" autocomplete="new-password" placeholder="Re-enter new password" required>
+            <i class="fas fa-shield-alt inp-icon"></i>
+          </div>
+        </div>
+        <div class="error-text" id="pwErr"></div>
+        <div class="success-text" id="pwOk"></div>
+        <button class="btn-primary" id="btnSetPw" type="submit"><i class="fas fa-check me-2"></i>Set Password &amp; Continue</button>
+      </form>
+
+      <div style="text-align:center;margin-top:16px">
+        <button class="btn-link-plain" id="cancelPwBtn" type="button">Cancel and sign out</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-footer">© 2025 Department of Environment and Natural Resources – Talipan, Pagbilao, Quezon. All rights reserved.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ════════════════════════════════════════════════════
+//  SUPABASE CONFIG  ← Replace with your project values
+//  Dashboard → Project Settings → API
+// ════════════════════════════════════════════════════
+const SUPABASE_URL  = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON = 'YOUR_ANON_PUBLIC_KEY';
+// ════════════════════════════════════════════════════
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+let selectedRole = 'admin';
+let pendingUserId = null; // set only while the force-password-change card is showing
+
+// Hide loader shortly after paint
+setTimeout(() => document.getElementById('pageLoader').style.display = 'none', 900);
+
+// ── ROLE TABS ──────────────────────────────────────────
+document.querySelectorAll('.role-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    selectedRole = tab.dataset.role;
+  });
+});
+
+// ── PASSWORD VISIBILITY TOGGLE ──────────────────────────
+function togglePw(inputId, iconId) {
+  const inp  = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash inp-icon'; }
+  else { inp.type = 'password'; icon.className = 'fas fa-key inp-icon'; }
+}
+
+function showMsg(elId, msg, show = true) {
+  const el = document.getElementById(elId);
+  el.textContent = msg;
+  el.classList.toggle('show', show);
+}
+
+// ── LOGIN ────────────────────────────────────────────────
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await doLogin();
+});
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim().toLowerCase();
+  const password = document.getElementById('loginPass').value;
+  const btn      = document.getElementById('btnLogin');
+  showMsg('loginErr', '', false);
+
+  if (!username || !password) { showMsg('loginErr', '❌ Please fill in all fields.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Signing in...';
+
+  try {
+    const email = username + '@denrtalipan.sis';
+
+    const { data: authData, error: authErr } = await sb.auth.signInWithPassword({ email, password });
+    if (authErr) throw new Error(friendlyAuthError(authErr));
+
+    const { data: profile, error: profErr } = await sb
+      .from('users')
+      .select('*')
+      .eq('id', authData.user.id)
+      .single();
+    if (profErr || !profile) {
+      await sb.auth.signOut();
+      throw new Error('No profile found for this account. Contact your administrator.');
+    }
+
+    if (profile.role !== selectedRole) {
+      await sb.auth.signOut();
+      throw new Error(`This account is registered as ${profile.role}. Please select the "${profile.role === 'admin' ? 'Administrator' : 'Personnel'}" tab.`);
+    }
+
+    // Record the login regardless of what happens next
+    await sb.from('login_trail').insert({
+      username: profile.username,
+      role:     profile.role,
+      login_at: new Date().toISOString()
+    });
+
+    if (profile.must_change_password) {
+      pendingUserId = authData.user.id;
+      window.__pendingProfile = profile;
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('pwCard').style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Sign In to Portal';
+      return;
+    }
+
+    completeLogin(profile, authData.user.id);
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Sign In to Portal';
+    showMsg('loginErr', '❌ ' + err.message);
+  }
+}
+
+function completeLogin(profile, uid) {
+  localStorage.setItem('currentUser', JSON.stringify({ ...profile, uid }));
+  window.location.href = profile.role === 'admin' ? 'admin.html' : 'personnel.html';
+}
+
+// ── FORCE PASSWORD CHANGE ───────────────────────────────
+document.getElementById('pw-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await doSetNewPassword();
+});
+
+async function doSetNewPassword() {
+  const pass    = document.getElementById('newPass').value;
+  const confirm = document.getElementById('newPassConfirm').value;
+  const btn     = document.getElementById('btnSetPw');
+  showMsg('pwErr', '', false);
+  showMsg('pwOk', '', false);
+
+  if (!pass || !confirm)     { showMsg('pwErr', '❌ Please fill in both fields.'); return; }
+  if (pass.length < 6)       { showMsg('pwErr', '❌ Password must be at least 6 characters.'); return; }
+  if (pass !== confirm)      { showMsg('pwErr', '❌ Passwords do not match.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saving...';
+
+  try {
+    const { error: updErr } = await sb.auth.updateUser({ password: pass });
+    if (updErr) throw new Error(updErr.message);
+
+    const { error: profErr } = await sb
+      .from('users')
+      .update({ must_change_password: false })
+      .eq('id', pendingUserId);
+    if (profErr) throw new Error(profErr.message);
+
+    const profile = { ...window.__pendingProfile, must_change_password: false };
+    showMsg('pwOk', '✓ Password updated. Redirecting...', true);
+    setTimeout(() => completeLogin(profile, pendingUserId), 700);
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check me-2"></i>Set Password &amp; Continue';
+    showMsg('pwErr', '❌ ' + err.message);
+  }
+}
+
+document.getElementById('cancelPwBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  pendingUserId = null;
+  window.__pendingProfile = null;
+  document.getElementById('pwCard').style.display = 'none';
+  document.getElementById('loginCard').style.display = 'block';
+  document.getElementById('login-form').reset();
+});
+
+function friendlyAuthError(err) {
+  const msg = (err?.message || '').toLowerCase();
+  if (msg.includes('invalid login credentials')) return 'Incorrect username or password.';
+  if (msg.includes('too many requests') || msg.includes('rate limit')) return 'Too many attempts. Please wait and try again.';
+  if (msg.includes('email not confirmed')) return "This account hasn't been confirmed yet. Contact your administrator.";
+  return err?.message || 'Something went wrong while signing in.';
+}
+</script>
+</body>
+</html>

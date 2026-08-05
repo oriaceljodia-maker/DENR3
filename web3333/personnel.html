@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DENR Talipan – Personnel Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    :root{--sw:248px;--sbg:#0d3d1a;--sb:rgba(76,175,80,.2);--bg:#f0f4f0;--tp:#1a2e1a;--ts:#546e7a;--ac:#2e7d32;--border:#e0e8e0;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body,html{height:100%;font-family:'Inter',sans-serif;background:var(--bg);overflow:hidden;}
+    .app{display:flex;height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{width:var(--sw);background:var(--sbg);display:flex;flex-direction:column;flex-shrink:0;border-right:1px solid var(--sb);}
+    .sb-brand{padding:18px 20px 14px;border-bottom:1px solid var(--sb);}
+    .sb-row{display:flex;align-items:center;gap:10px;}
+    .sb-icon{width:36px;height:36px;background:linear-gradient(135deg,#2e7d32,#4caf50);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+    .sb-name{color:#fff;font-size:13px;font-weight:700;line-height:1.2;}
+    .sb-sub{color:rgba(255,255,255,.35);font-size:10px;}
+    .sb-profile{padding:16px 20px;border-bottom:1px solid var(--sb);}
+    .sb-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1565c0,#1976d2);border:2px solid rgba(33,150,243,.4);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;overflow:hidden;flex-shrink:0;cursor:pointer;}
+    .sb-av img{width:100%;height:100%;object-fit:cover;display:none;}
+    .sb-uname{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .role-pill{display:inline-block;background:rgba(33,150,243,.2);border:1px solid rgba(33,150,243,.3);color:#90caf9;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;text-transform:uppercase;margin-top:3px;}
+    .sb-nav{flex:1;padding:10px 12px;overflow-y:auto;}
+    .nav-lbl{color:rgba(255,255,255,.25);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:8px 8px 4px;}
+    .ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;transition:.15s;margin-bottom:2px;}
+    .ni i{width:16px;text-align:center;font-size:13px;flex-shrink:0;}
+    .nbadge{margin-left:auto;background:#f44336;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;}
+    .ni:hover{background:rgba(76,175,80,.1);color:#fff;}
+    .ni.active{background:rgba(76,175,80,.18);color:#fff;border-left:3px solid #4caf50;padding-left:9px;}
+    .ni.active i{color:#81c784;}
+    .ndiv{height:1px;background:var(--sb);margin:6px 0;}
+    .ni.lo{color:rgba(244,67,54,.7);}
+    .ni.lo:hover{background:rgba(244,67,54,.1);color:#ef5350;}
+    .sb-foot{padding:10px 20px;border-top:1px solid var(--sb);}
+    .sb-foot .ver{color:rgba(255,255,255,.18);font-size:10px;}
+
+    /* MAIN */
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .tb-title{font-size:15px;font-weight:700;color:var(--tp);}
+    .tb-sub{font-size:11px;color:var(--ts);}
+    .tb-right{display:flex;align-items:center;gap:12px;}
+    .tb-time{font-size:11px;color:var(--ts);text-align:right;}
+    .tb-div{width:1px;height:22px;background:var(--border);}
+    .db-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid;}
+    .db-pill.on{color:#2e7d32;border-color:#a5d6a7;background:#e8f5e9;}
+    .db-pill.off{color:#f57f17;border-color:#ffe082;background:#fff8e1;}
+    .db-pill .dot{width:7px;height:7px;border-radius:50%;}
+    .db-pill.on .dot{background:#4caf50;}
+    .db-pill.off .dot{background:#ffa726;}
+    .content{flex:1;overflow-y:auto;padding:24px 28px;}
+    .pg{display:none;}.pg.active{display:block;}
+
+    /* SECTION */
+    .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .sec-title{font-size:19px;font-weight:700;color:var(--tp);}
+    .sec-sub{font-size:12px;color:var(--ts);margin-top:2px;}
+
+    /* STAT CARDS */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+    .sc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;align-items:center;gap:14px;}
+    .si{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .si.g{background:#e8f5e9;color:#2e7d32;}
+    .si.a{background:#fff8e1;color:#f57f17;}
+    .si.b{background:#e3f2fd;color:#1565c0;}
+    .sl{font-size:11px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;}
+    .sv{font-size:26px;font-weight:700;color:var(--tp);line-height:1.1;margin:2px 0;}
+    .sn{font-size:11px;color:var(--ts);}
+
+    /* CARD */
+    .card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+    .ch{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .ch h5{font-size:13px;font-weight:700;color:var(--tp);margin:0;}
+    .cb{padding:20px;}
+
+    /* SEED GRID */
+    .seeds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+    .seed-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:.2s;}
+    .seed-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-2px);}
+    .seed-img{width:100%;height:140px;object-fit:cover;display:block;}
+    .seed-body{padding:14px;}
+    .seed-name{font-size:14px;font-weight:700;color:var(--tp);margin-bottom:4px;}
+    .seed-stock{font-size:12px;color:var(--ts);margin-bottom:10px;}
+
+    /* TABLE */
+    .dt{width:100%;border-collapse:collapse;}
+    .dt th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ts);padding:10px 14px;background:#f8faf8;border-bottom:1px solid var(--border);text-align:left;}
+    .dt td{padding:11px 14px;border-bottom:1px solid #f0f4f0;font-size:13px;color:var(--tp);vertical-align:middle;}
+    .dt tr:last-child td{border-bottom:none;}
+    .dt tr:hover td{background:#f8faf8;}
+
+    /* BADGES */
+    .bs{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+    .av{background:#e8f5e9;color:#2e7d32;}.lw{background:#fff8e1;color:#f57f17;}.ot{background:#fce4ec;color:#c62828;}
+    .pn{background:#fff3e0;color:#e65100;}.ap{background:#e8f5e9;color:#2e7d32;}.rj{background:#fce4ec;color:#c62828;}
+
+    /* BUTTONS */
+    .btn-req{padding:8px 16px;background:linear-gradient(135deg,#1565c0,#1976d2);border:none;border-radius:7px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;width:100%;}
+    .btn-req:hover:not(:disabled){background:linear-gradient(135deg,#0d47a1,#1565c0);}
+    .btn-req:disabled{opacity:.5;cursor:not-allowed;}
+    .btn-g{padding:9px 18px;background:linear-gradient(135deg,#2e7d32,#43a047);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;}
+    .btn-g:hover{background:linear-gradient(135deg,#1b5e20,#388e3c);}
+    .bsa{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:500;cursor:pointer;transition:.15s;color:var(--tp);font-family:'Inter',sans-serif;}
+    .bsa:hover{background:#f0f4f0;}
+
+    /* FORM */
+    .fc{width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--tp);font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;}
+    .fc:focus{border-color:#4caf50;box-shadow:0 0 0 3px rgba(76,175,80,.1);}
+    .fc:disabled{background:#f8faf8;color:var(--ts);}
+    .fl{font-size:12px;font-weight:600;color:var(--ts);margin-bottom:6px;display:block;}
+
+    /* PROFILE */
+    .pu{width:110px;height:110px;border-radius:50%;background:#e3f2fd;border:3px solid #1976d2;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;margin:0 auto 10px;}
+    .pu img{width:100%;height:100%;object-fit:cover;display:none;}
+    .pu .ui{color:#1565c0;font-size:26px;}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+
+    /* MODAL */
+    .modal-content{border:none;border-radius:14px;overflow:hidden;}
+    .modal-header{background:#f8faf8;border-bottom:1px solid var(--border);padding:16px 22px;}
+    .modal-title{font-size:14px;font-weight:700;color:var(--tp);}
+    .modal-body{padding:20px;}
+    .modal-footer{border-top:1px solid var(--border);padding:14px 22px;}
+
+    /* TOAST */
+    #toastBox{position:fixed;bottom:24px;right:24px;z-index:9990;display:flex;flex-direction:column;gap:8px;}
+    .toast-m{padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;min-width:260px;animation:slin .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.15);}
+    .toast-m.s{background:#e8f5e9;color:#2e7d32;border-left:4px solid #4caf50;}
+    .toast-m.e{background:#fce4ec;color:#c62828;border-left:4px solid #f44336;}
+    .toast-m.i{background:#e3f2fd;color:#1565c0;border-left:4px solid #2196f3;}
+    @keyframes slin{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+    /* LOADER */
+    #appLdr{position:fixed;inset:0;background:rgba(13,61,26,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px;}
+    #appLdr .li{font-size:44px;}
+    #appLdr p{color:#81c784;font-size:13px;}
+    .lbar{width:200px;height:3px;background:rgba(76,175,80,.2);border-radius:2px;overflow:hidden;}
+    .lbar-fill{height:100%;background:#4caf50;border-radius:2px;width:0;transition:width .4s;}
+
+    .empty{text-align:center;padding:40px 20px;color:var(--ts);}
+    .empty i{font-size:40px;margin-bottom:12px;display:block;opacity:.4;}
+    .empty p{font-size:13px;}
+    .spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .dn{display:none!important;}
+    @media(max-width:768px){.sidebar{display:none}.stats{grid-template-columns:1fr 1fr}.seeds-grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+
+<div id="appLdr">
+  <div class="li">🌿</div>
+  <div class="lbar"><div class="lbar-fill" id="lbarFill"></div></div>
+  <p id="lbarTxt">Loading seed inventory...</p>
+</div>
+
+<div id="toastBox"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-row">
+        <div class="sb-icon">🌱</div>
+        <div><div class="sb-name">DENR Talipan</div><div class="sb-sub">Personnel Portal</div></div>
+      </div>
+    </div>
+    <div class="sb-profile">
+      <div class="d-flex align-items-center gap-3">
+        <div class="sb-av" id="sbAv" onclick="gotoPage('profile')">
+          <img id="sbAvImg" src="" alt=""><span id="sbInit">P</span>
+        </div>
+        <div><div class="sb-uname" id="sbName">Personnel</div><div class="role-pill">Personnel</div></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-lbl">Menu</div>
+      <button class="ni active" onclick="gotoPage('dashboard')" id="n-dashboard"><i class="fas fa-chart-line"></i> Dashboard</button>
+      <button class="ni" onclick="gotoPage('seeds')" id="n-seeds"><i class="fas fa-seedling"></i> Available Seeds</button>
+      <button class="ni" onclick="gotoPage('myreqs')" id="n-myreqs">
+        <i class="fas fa-clipboard-list"></i> My Requests
+        <span class="nbadge dn" id="myBadge">0</span>
+      </button>
+      <div class="ndiv"></div>
+      <button class="ni" onclick="gotoPage('profile')" id="n-profile"><i class="fas fa-user-circle"></i> Profile</button>
+      <button class="ni lo" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+    </nav>
+    <div class="sb-foot"><div class="ver">DENR Talipan · SIS v2.0</div></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div><div class="tb-title" id="tbTitle">Dashboard</div><div class="tb-sub">DENR Talipan Seed Inventory System</div></div>
+      <div class="tb-right">
+        <span class="db-pill off" id="dbPill"><span class="dot"></span><span id="dbTxt">Connecting...</span></span>
+        <div class="tb-div"></div>
+        <div class="tb-time" id="tbTime"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="pg active" id="pg-dashboard">
+        <div class="sec-hdr">
+          <div><div class="sec-title" id="greeting">Good day!</div><div class="sec-sub">Your seed request activity overview</div></div>
+        </div>
+        <div class="stats">
+          <div class="sc"><div class="si g"><i class="fas fa-seedling"></i></div><div><div class="sl">Available Seeds</div><div class="sv" id="dAvail">—</div><div class="sn">Varieties in stock</div></div></div>
+          <div class="sc"><div class="si b"><i class="fas fa-clipboard-list"></i></div><div><div class="sl">My Requests</div><div class="sv" id="dMyReqs">—</div><div class="sn">All time</div></div></div>
+          <div class="sc"><div class="si a"><i class="fas fa-clock"></i></div><div><div class="sl">Pending</div><div class="sv" id="dPending">—</div><div class="sn">Awaiting approval</div></div></div>
+        </div>
+        <!-- Recent requests table -->
+        <div class="card mb-4">
+          <div class="ch"><h5><i class="fas fa-clock me-2 text-warning"></i>My Recent Requests</h5><button class="bsa" onclick="gotoPage('myreqs')">View All</button></div>
+          <div class="table-responsive">
+            <table class="dt">
+              <thead><tr><th>Seed</th><th>Qty</th><th>Date</th><th>Status</th><th>Admin Response</th></tr></thead>
+              <tbody id="dashReqBody"><tr><td colspan="5"><div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Quick request -->
+        <div class="card">
+          <div class="ch"><h5><i class="fas fa-plus me-2 text-success"></i>Quick Request</h5></div>
+          <div class="cb">
+            <div class="g2">
+              <div>
+                <div class="mb-3"><label class="fl">Select Seed *</label><select class="fc" id="qSeedSel"><option value="">-- Choose a seed --</option></select></div>
+                <div class="mb-3"><label class="fl">Quantity *</label><input type="number" class="fc" id="qQty" min="1" placeholder="e.g., 10"></div>
+                <div class="mb-3"><label class="fl">Purpose / Notes</label><textarea class="fc" id="qNotes" rows="2" placeholder="e.g., For reforestation project in Barangay..."></textarea></div>
+                <button class="btn-g" onclick="submitReq('quick')"><i class="fas fa-paper-plane me-2"></i>Submit Request</button>
+              </div>
+              <div style="background:#f8faf8;border-radius:10px;padding:18px;border:1px solid var(--border)">
+                <div style="font-size:12px;font-weight:700;color:var(--ts);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px"><i class="fas fa-info-circle me-2"></i>How It Works</div>
+                <div style="font-size:13px;color:var(--ts);line-height:1.9">
+                  <div>1️⃣ Select a seed variety</div>
+                  <div>2️⃣ Enter the quantity needed</div>
+                  <div>3️⃣ Add purpose or project notes</div>
+                  <div>4️⃣ Submit — Admin reviews and approves</div>
+                  <div style="margin-top:10px;padding:10px;background:#e8f5e9;border-radius:6px;color:#2e7d32;font-size:12px">✅ Reviews are done within 1–3 business days</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ AVAILABLE SEEDS ══ -->
+      <div class="pg" id="pg-seeds">
+        <div class="sec-hdr">
+          <div><div class="sec-title">Available Seeds</div><div class="sec-sub">Live seed inventory from Supabase</div></div>
+          <input type="text" class="fc" id="seedSearch" placeholder="🔍 Search seeds..." style="width:200px" oninput="renderSeedGrid()">
+        </div>
+        <div class="seeds-grid" id="seedGrid">
+          <div style="grid-column:1/-1"><div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading seeds...</p></div></div>
+        </div>
+      </div>
+
+      <!-- ══ MY REQUESTS ══ -->
+      <div class="pg" id="pg-myreqs">
+        <div class="sec-hdr">
+          <div><div class="sec-title">My Requests</div><div class="sec-sub">Track all your seed submissions</div></div>
+          <button class="btn-g" data-bs-toggle="modal" data-bs-target="#modalNewReq"><i class="fas fa-plus me-2"></i>New Request</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="dt">
+              <thead><tr><th>Seed Name</th><th>Quantity</th><th>Date</th><th>Status</th><th>Purpose / Notes</th><th>Admin Response</th></tr></thead>
+              <tbody id="myReqBody"><tr><td colspan="6"><div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PROFILE ══ -->
+      <div class="pg" id="pg-profile">
+        <div class="sec-hdr"><div><div class="sec-title">My Profile</div><div class="sec-sub">Personal information and account settings</div></div></div>
+        <div class="card">
+          <div class="cb">
+            <div class="g2">
+              <div style="text-align:center;padding:16px 0">
+                <div class="pu" onclick="document.getElementById('picInput').click()">
+                  <img id="profImg" src="" alt=""><i class="fas fa-camera ui" id="picIcon"></i>
+                </div>
+                <input type="file" id="picInput" accept="image/*" style="display:none" onchange="changePic(event)">
+                <div style="font-size:11px;color:var(--ts);margin-bottom:14px">Click to change photo</div>
+                <div style="padding:14px;background:#f8faf8;border-radius:8px;border:1px solid var(--border);text-align:left">
+                  <div style="font-size:11px;color:var(--ts);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Account Info</div>
+                  <div style="font-size:13px;margin-bottom:4px"><strong>Username:</strong> <span id="profUsername">—</span></div>
+                  <div style="font-size:13px;margin-bottom:4px"><strong>Role:</strong> <span class="bs" style="background:#e3f2fd;color:#1565c0">Personnel</span></div>
+                  <div style="font-size:13px"><strong>Requests:</strong> <span id="profReqCount">0</span> submitted</div>
+                </div>
+              </div>
+              <div>
+                <div class="mb-3"><label class="fl">Full Name *</label><input type="text" class="fc" id="profName" placeholder="Your full name"></div>
+                <div class="mb-3"><label class="fl">Email Address</label><input type="email" class="fc" id="profEmail" placeholder="you@example.com"></div>
+                <div class="mb-3"><label class="fl">Department / Unit</label><input type="text" class="fc" id="profDept" placeholder="e.g., Reforestation Unit"></div>
+                <div class="mb-3"><label class="fl">Phone Number</label><input type="tel" class="fc" id="profPhone" placeholder="+63 9XX XXX XXXX"></div>
+                <div class="mb-3"><label class="fl">Office / Station</label><input type="text" class="fc" id="profOffice" placeholder="e.g., DENR Talipan, Pagbilao, Quezon"></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-g" onclick="saveProfile()"><i class="fas fa-save me-2"></i>Save Profile</button>
+                  <button class="bsa" onclick="loadProfile()">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ NEW REQUEST MODAL ══ -->
+<div class="modal fade" id="modalNewReq" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-seedling me-2 text-success"></i>New Seed Request</div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="fl">Select Seed *</label><select class="fc" id="mSeedSel"><option value="">-- Choose seed --</option></select></div>
+        <div class="mb-3"><label class="fl">Available Stock</label><input type="text" class="fc" id="mAvail" disabled placeholder="Select a seed first"></div>
+        <div class="mb-3"><label class="fl">Quantity Needed *</label><input type="number" class="fc" id="mQty" min="1" placeholder="e.g., 10"></div>
+        <div class="mb-3"><label class="fl">Purpose / Notes *</label><textarea class="fc" id="mNotes" rows="3" placeholder="Describe your purpose, project, or location..."></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-g" id="btnSubmit" onclick="submitReq('modal')"><i class="fas fa-paper-plane me-2"></i>Submit Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REQUEST FROM CARD ══ -->
+<div class="modal fade" id="modalCard" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header"><div class="modal-title"><i class="fas fa-seedling me-2 text-success"></i>Request — <span id="cardSeedName"></span></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="cardSeedId">
+        <input type="hidden" id="cardSeedNameHidden">
+        <div class="mb-3"><label class="fl">Available Stock</label><input type="text" class="fc" id="cardAvail" disabled></div>
+        <div class="mb-3"><label class="fl">Quantity *</label><input type="number" class="fc" id="cardQty" min="1" placeholder="e.g., 10"></div>
+        <div class="mb-3"><label class="fl">Purpose / Notes *</label><textarea class="fc" id="cardNotes" rows="3" placeholder="Describe your project or purpose..."></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="bsa" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-g" id="btnCardSubmit" onclick="submitCardReq()"><i class="fas fa-paper-plane me-2"></i>Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ════════════════════════════════════════════════════
+//  SUPABASE CONFIG  ← Replace with your project values
+//  Supabase Dashboard → Project Settings → API
+// ════════════════════════════════════════════════════
+const SUPABASE_URL  = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON = 'YOUR_ANON_PUBLIC_KEY';
+// ════════════════════════════════════════════════════
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+let currentUser = null;
+let seeds   = [];
+let myReqs  = [];
+
+function setLdr(pct, txt) {
+  document.getElementById('lbarFill').style.width = pct + '%';
+  document.getElementById('lbarTxt').textContent  = txt;
+}
+
+async function boot() {
+  setLdr(20, 'Checking session...');
+  const stored = localStorage.getItem('currentUser');
+  if (!stored) { window.location.href = 'index.html'; return; }
+  currentUser = JSON.parse(stored);
+  if (currentUser.role !== 'personnel') { window.location.href = 'admin.html'; return; }
+
+  setLdr(50, 'Loading seed data...');
+  try {
+    await loadSeeds();
+    await loadMyRequests();
+    setDbPill(true);
+  } catch(e) {
+    console.error(e);
+    setDbPill(false);
+  }
+
+  updateGreeting();
+  updateUserDisplay();
+  loadProfile();
+  updateClock(); setInterval(updateClock, 1000);
+  setLdr(100, 'Ready!');
+  setTimeout(() => document.getElementById('appLdr').style.display = 'none', 600);
+
+  // Real-time: seeds updates
+  sb.channel('seeds-p')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'seeds' }, () => loadSeeds())
+    .subscribe();
+  // Real-time: my requests updates
+  sb.channel('reqs-p')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => loadMyRequests())
+    .subscribe();
+}
+
+function setDbPill(on) {
+  const el = document.getElementById('dbPill');
+  const tx = document.getElementById('dbTxt');
+  el.className = 'db-pill ' + (on ? 'on' : 'off');
+  tx.textContent = on ? 'Supabase Live' : 'Connection Error';
+}
+
+// ─── LOAD DATA ─────────────────────────────────────
+async function loadSeeds() {
+  const { data, error } = await sb.from('seeds').select('*').order('name');
+  if (error) throw error;
+  seeds = data || [];
+  renderSeedGrid();
+  populateDropdowns();
+  renderDashboard();
+}
+
+async function loadMyRequests() {
+  const { data, error } = await sb.from('requests').select('*')
+    .eq('username', currentUser.username)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  myReqs = data || [];
+  renderMyRequests();
+  renderDashboard();
+  updateMyBadge();
+}
+
+// ─── SUBMIT REQUEST ────────────────────────────────
+async function submitReq(source) {
+  let seedName, seedId, qty, notes;
+  if (source === 'modal') {
+    const sel = document.getElementById('mSeedSel');
+    seedName  = sel.value;
+    seedId    = sel.selectedOptions[0]?.dataset?.id || null;
+    qty       = parseInt(document.getElementById('mQty').value) || 0;
+    notes     = document.getElementById('mNotes').value.trim();
+  } else {
+    const sel = document.getElementById('qSeedSel');
+    seedName  = sel.value;
+    seedId    = sel.selectedOptions[0]?.dataset?.id || null;
+    qty       = parseInt(document.getElementById('qQty').value) || 0;
+    notes     = document.getElementById('qNotes').value.trim();
+  }
+  if (!seedName)       { toast('Please select a seed.', 'e'); return; }
+  if (!qty || qty < 1) { toast('Enter a valid quantity.', 'e'); return; }
+  if (!notes)          { toast('Please provide a purpose or notes.', 'e'); return; }
+  const seed = seeds.find(s => s.name === seedName);
+  if (seed && seed.stock === 0) { toast('This seed is currently out of stock.', 'e'); return; }
+
+  const btn = source === 'modal' ? document.getElementById('btnSubmit') : null;
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting...'; }
+  try {
+    const { error } = await sb.from('requests').insert({
+      username:   currentUser.username,
+      seed_name:  seedName,
+      seed_id:    seedId ? parseInt(seedId) : null,
+      quantity:   qty,
+      notes,
+      status:     'Pending',
+      date_str:   new Date().toLocaleDateString('en-PH'),
+      admin_notes: ''
+    });
+    if (error) throw error;
+    toast('✓ Request submitted! Awaiting admin approval.', 's');
+    if (source === 'modal') {
+      ['mSeedSel','mQty','mNotes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('mAvail').value = '';
+      bootstrap.Modal.getInstance(document.getElementById('modalNewReq')).hide();
+    } else {
+      ['qSeedSel','qQty','qNotes'].forEach(id => document.getElementById(id).value = '');
+    }
+  } catch(e) { toast('Error: ' + e.message, 'e'); }
+  if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Request'; }
+}
+
+// ─── REQUEST FROM SEED CARD ────────────────────────
+function openCardReq(seedId) {
+  const s = seeds.find(x => x.id === seedId);
+  if (!s) return;
+  document.getElementById('cardSeedName').textContent      = s.name;
+  document.getElementById('cardSeedId').value             = s.id;
+  document.getElementById('cardSeedNameHidden').value     = s.name;
+  document.getElementById('cardAvail').value              = s.stock + ' units';
+  document.getElementById('cardQty').value                = '';
+  document.getElementById('cardNotes').value              = '';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCard')).show();
+}
+
+async function submitCardReq() {
+  const seedId   = parseInt(document.getElementById('cardSeedId').value);
+  const seedName = document.getElementById('cardSeedNameHidden').value;
+  const qty      = parseInt(document.getElementById('cardQty').value) || 0;
+  const notes    = document.getElementById('cardNotes').value.trim();
+  if (!qty || qty < 1) { toast('Enter a valid quantity.', 'e'); return; }
+  if (!notes)          { toast('Please describe your purpose.', 'e'); return; }
+  const s = seeds.find(x => x.id === seedId);
+  if (s && s.stock === 0) { toast('This seed is out of stock.', 'e'); return; }
+  const btn = document.getElementById('btnCardSubmit');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Submitting...';
+  try {
+    const { error } = await sb.from('requests').insert({
+      username:   currentUser.username,
+      seed_name:  seedName,
+      seed_id:    seedId,
+      quantity:   qty,
+      notes,
+      status:     'Pending',
+      date_str:   new Date().toLocaleDateString('en-PH'),
+      admin_notes: ''
+    });
+    if (error) throw error;
+    toast('✓ Request submitted!', 's');
+    bootstrap.Modal.getInstance(document.getElementById('modalCard')).hide();
+  } catch(e) { toast('Error: ' + e.message, 'e'); }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit';
+}
+
+// ─── RENDER SEED GRID ──────────────────────────────
+function renderSeedGrid() {
+  const q    = (document.getElementById('seedSearch')?.value || '').toLowerCase();
+  const grid = document.getElementById('seedGrid');
+  const list = seeds.filter(s => s.name.toLowerCase().includes(q));
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1"><div class="empty"><i class="fas fa-seedling"></i><p>${q ? 'No seeds match "'+q+'"' : 'No seeds available.'}</p></div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(s => {
+    const badge   = s.stock >= 50 ? '<span class="bs av">Available</span>' : s.stock > 0 ? '<span class="bs lw">Low Stock</span>' : '<span class="bs ot">Out of Stock</span>';
+    const disabled = s.stock === 0 ? 'disabled' : '';
+    return `<div class="seed-card">
+      <img src="${s.image||''}" class="seed-img" onerror="this.src='https://placehold.co/200x140/e8f5e9/2e7d32?text=${encodeURIComponent(s.name)}'">
+      <div class="seed-body">
+        <div class="seed-name">${s.name}</div>
+        ${s.description ? `<div style="font-size:11px;color:var(--ts);margin-bottom:6px">${s.description}</div>` : ''}
+        <div class="seed-stock"><strong>${(s.stock||0).toLocaleString()}</strong> units available</div>
+        <div style="margin-bottom:10px">${badge}</div>
+        <button class="btn-req" onclick="openCardReq(${s.id})" ${disabled}>
+          <i class="fas fa-hand-holding-seedling me-1"></i>${s.stock === 0 ? 'Out of Stock' : 'Request Seed'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER MY REQUESTS ────────────────────────────
+function renderMyRequests() {
+  const body     = document.getElementById('myReqBody');
+  const dashBody = document.getElementById('dashReqBody');
+  if (!myReqs.length) {
+    const emp = '<tr><td colspan="6"><div class="empty"><i class="fas fa-clipboard"></i><p>No requests submitted yet.</p></div></td></tr>';
+    body.innerHTML     = emp;
+    dashBody.innerHTML = '<tr><td colspan="5"><div class="empty"><i class="fas fa-clipboard"></i><p>No requests yet. Use the quick request above!</p></div></td></tr>';
+    return;
+  }
+  body.innerHTML = myReqs.map(r => {
+    const b = r.status==='Pending'?'<span class="bs pn">Pending</span>':r.status==='Approved'?'<span class="bs ap">Approved</span>':'<span class="bs rj">Rejected</span>';
+    return `<tr><td><strong>${r.seed_name}</strong></td><td>${r.quantity}</td><td style="font-size:12px">${r.date_str||'—'}</td><td>${b}</td><td style="font-size:12px;color:var(--ts)">${r.notes||'—'}</td><td style="font-size:12px;color:var(--ts)">${r.admin_notes||'<span style="opacity:.5">Awaiting review</span>'}</td></tr>`;
+  }).join('');
+  dashBody.innerHTML = myReqs.slice(0,5).map(r => {
+    const b = r.status==='Pending'?'<span class="bs pn">Pending</span>':r.status==='Approved'?'<span class="bs ap">Approved</span>':'<span class="bs rj">Rejected</span>';
+    return `<tr><td><strong>${r.seed_name}</strong></td><td>${r.quantity}</td><td style="font-size:12px">${r.date_str||'—'}</td><td>${b}</td><td style="font-size:12px;color:var(--ts)">${r.admin_notes||'<span style="opacity:.4">Awaiting review</span>'}</td></tr>`;
+  }).join('');
+}
+
+// ─── DASHBOARD ─────────────────────────────────────
+function renderDashboard() {
+  document.getElementById('dAvail').textContent   = seeds.filter(s => s.stock > 0).length;
+  document.getElementById('dMyReqs').textContent  = myReqs.length;
+  document.getElementById('dPending').textContent = myReqs.filter(r => r.status === 'Pending').length;
+  document.getElementById('profReqCount').textContent = myReqs.length;
+}
+
+function updateMyBadge() {
+  const cnt = myReqs.filter(r => r.status === 'Pending').length;
+  const el  = document.getElementById('myBadge');
+  cnt > 0 ? (el.textContent = cnt, el.classList.remove('dn')) : el.classList.add('dn');
+}
+
+function populateDropdowns() {
+  const avail = seeds.filter(s => s.stock > 0);
+  const opts  = avail.map(s => `<option value="${s.name}" data-id="${s.id}">${s.name} (${s.stock} units)</option>`).join('');
+  const blank = '<option value="">-- Choose a seed --</option>';
+  document.getElementById('qSeedSel').innerHTML = blank + opts;
+  document.getElementById('mSeedSel').innerHTML = blank + opts;
+  document.getElementById('mSeedSel').onchange = function() {
+    const sid  = this.selectedOptions[0]?.dataset?.id;
+    const seed = seeds.find(s => s.id === parseInt(sid));
+    document.getElementById('mAvail').value = seed ? seed.stock + ' units available' : '';
+  };
+}
+
+// ─── PAGE SWITCH ───────────────────────────────────
+const pages  = { dashboard:'pg-dashboard', seeds:'pg-seeds', myreqs:'pg-myreqs', profile:'pg-profile' };
+const titles = { dashboard:'Dashboard', seeds:'Available Seeds', myreqs:'My Requests', profile:'My Profile' };
+
+function gotoPage(key) {
+  Object.values(pages).forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(pages[key]).classList.add('active');
+  document.querySelectorAll('.ni:not(.lo)').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('n-'+key); if (nav) nav.classList.add('active');
+  document.getElementById('tbTitle').textContent = titles[key] || key;
+  if (key === 'seeds')   renderSeedGrid();
+  if (key === 'myreqs')  renderMyRequests();
+  if (key === 'profile') updateUserDisplay();
+}
+
+// ─── PROFILE ───────────────────────────────────────
+function changePic(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => { localStorage.setItem('pPic_'+currentUser.username, ev.target.result); updateUserDisplay(); };
+  r.readAsDataURL(file);
+}
+
+function saveProfile() {
+  const name = document.getElementById('profName').value.trim();
+  if (!name) { toast('Full name is required.', 'e'); return; }
+  localStorage.setItem('pProf_'+currentUser.username, JSON.stringify({
+    name, email: document.getElementById('profEmail').value.trim(),
+    dept: document.getElementById('profDept').value.trim(),
+    phone: document.getElementById('profPhone').value.trim(),
+    office: document.getElementById('profOffice').value.trim()
+  }));
+  updateUserDisplay();
+  toast('✓ Profile updated!', 's');
+}
+
+function loadProfile() {
+  const p = JSON.parse(localStorage.getItem('pProf_'+(currentUser?.username||'')) || '{}');
+  document.getElementById('profName').value   = p.name   || (currentUser?.username||'');
+  document.getElementById('profEmail').value  = p.email  || '';
+  document.getElementById('profDept').value   = p.dept   || '';
+  document.getElementById('profPhone').value  = p.phone  || '';
+  document.getElementById('profOffice').value = p.office || '';
+}
+
+function updateUserDisplay() {
+  if (!currentUser) return;
+  const p   = JSON.parse(localStorage.getItem('pProf_'+currentUser.username) || '{}');
+  const name = p.name || currentUser.username || 'Personnel';
+  const pic  = localStorage.getItem('pPic_'+currentUser.username);
+  document.getElementById('sbName').textContent = name;
+  document.getElementById('sbInit').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('profUsername').textContent = currentUser.username;
+  if (pic) {
+    document.getElementById('sbAvImg').src = pic; document.getElementById('sbAvImg').style.display = 'block';
+    document.getElementById('sbInit').style.display = 'none';
+    document.getElementById('profImg').src = pic; document.getElementById('profImg').style.display = 'block';
+    document.getElementById('picIcon').style.display = 'none';
+  } else {
+    document.getElementById('sbAvImg').style.display = 'none'; document.getElementById('sbInit').style.display = 'block';
+    document.getElementById('profImg').style.display = 'none'; document.getElementById('picIcon').style.display = 'block';
+  }
+  loadProfile();
+}
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const p = JSON.parse(localStorage.getItem('pProf_'+(currentUser?.username||'')) || '{}');
+  document.getElementById('greeting').textContent = `${g}, ${p.name || currentUser?.username || 'Personnel'}!`;
+}
+
+function doLogout() {
+  if (!confirm('Log out of DENR Talipan SIS?')) return;
+  sb.auth.signOut();
+  localStorage.removeItem('currentUser');
+  window.location.href = 'index.html';
+}
+
+function toast(msg, type='i') {
+  const el = document.createElement('div');
+  el.className = 'toast-m ' + type;
+  el.innerHTML = `<i class="fas ${type==='s'?'fa-check-circle':type==='e'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${msg}`;
+  document.getElementById('toastBox').prepend(el);
+  setTimeout(() => el.remove(), 3600);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('tbTime').innerHTML =
+    now.toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'}) + '<br>' +
+    now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+}
+
+boot();
+</script>
+</body>
+</html>
